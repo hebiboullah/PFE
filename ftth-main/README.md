@@ -59,6 +59,23 @@ supabase/
   functions/                fonctions Edge (reset-pin, seed-demo)
 ```
 
+## Version web (espace client)
+
+La même application tourne aussi dans un navigateur :
+**https://moov-ftth-client.vercel.app** (projet Vercel `moov-ftth-client`,
+dossier racine `ftth-main`).
+
+- Vercel installe Flutter (`tool/vercel-install.sh`) puis lance
+  `flutter build web` à chaque envoi sur `main` (`vercel.json`).
+- Sur un grand écran, l'application garde une largeur de téléphone,
+  centrée (`PhoneFrame` dans `lib/main.dart`).
+- Les photos et justificatifs passent par `XFile` + `uploadBinary`
+  (`StorageService`), ce qui fonctionne sur mobile comme sur le web.
+- Page d'accueil, manifeste et icônes : dossier `web/`. L'application est
+  installable depuis le navigateur (« Ajouter à l'écran d'accueil »).
+
+En local : `flutter run -d chrome`.
+
 ## Compiler
 
 ```bash
