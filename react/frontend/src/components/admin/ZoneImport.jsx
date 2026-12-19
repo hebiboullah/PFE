@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react';
 import { Upload, MapPin, CheckCircle, AlertCircle, FileText, Download } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '../../supabaseClient';
 import * as XLSX from 'xlsx';
+import { isKmlFile, readKmlZone, zonesToGeoJSON } from '../../utils/kmlImport';
 
 const ZoneImport = () => {
   const [file, setFile] = useState(null);
@@ -11,6 +12,41 @@ const ZoneImport = () => {
   const [manualInput, setManualInput] = useState('');
   const [showManualInput, setShowManualInput] = useState(false);
   const fileInputRef = useRef(null);
+  // Fichiers Google Earth lus (un fichier = une zone)
+  const [kmlZones, setKmlZones] = useState([]);
+  const [readingKml, setReadingKml] = useState(false);
+
+  const handleKmlFiles = async (files) => {
+    setReadingKml(true);
+    setImportResult(null);
+    const zones = [];
+    const errors = [];
+    for (const f of files) {
+      try {
+        zones.push(await readKmlZone(f));
+      } catch (e) {
+        errors.push(`${f.name} : ${e.message || 'lecture impossible'}`);
+      }
+    }
+    setKmlZones(zones);
+    const geo = zonesToGeoJSON(zones);
+    setGeojsonData(geo.features.length ? geo : null);
+    setFile({ name: files.length === 1 ? files[0].name : `${files.length} fichiers Google Earth` });
+    if (errors.length || !geo.features.length) {
+      setImportResult({
+        success: false,
+        message: geo.features.length ? 'Certains fichiers n\'ont pas pu être lus' : 'Aucun boîtier (repère nommé) trouvé dans ces fichiers',
+        errors,
+      });
+    }
+    setReadingKml(false);
+  };
+
+  const renameKmlZone = (index, zone) => {
+    const next = kmlZones.map((z, i) => (i === index ? { ...z, zone } : z));
+    setKmlZones(next);
+    setGeojsonData(zonesToGeoJSON(next));
+  };
 
   // Exemple de GeoJSON pour aider l'utilisateur
   const exampleGeoJSON = {
@@ -55,7 +91,14 @@ const ZoneImport = () => {
   };
 
   const handleFileSelect = (event) => {
-    const selectedFile = event.target.files[0];
+    const allFiles = Array.from(event.target.files || []);
+    const kmlFiles = allFiles.filter((f) => isKmlFile(f.name));
+    if (kmlFiles.length) {
+      handleKmlFiles(kmlFiles);
+      return;
+    }
+    setKmlZones([]);
+    const selectedFile = allFiles[0];
     if (selectedFile) {
       if (
         selectedFile.type === 'application/json' ||
@@ -178,7 +221,7 @@ const ZoneImport = () => {
       } else {
         setImportResult({
           success: false,
-          message: 'Veuillez sélectionner un fichier .json, .geojson ou .xlsx'
+          message: 'Veuillez sélectionner un fichier .kmz, .kml, .json, .geojson ou .xlsx'
         });
       }
     }
@@ -242,6 +285,7 @@ const ZoneImport = () => {
 
       setFile(null);
       setGeojsonData(null);
+      setKmlZones([]);
       if (fileInputRef.current) {
         fileInputRef.current.value = '';
       }
@@ -279,9 +323,12 @@ const ZoneImport = () => {
         <div className="flex items-start">
           <FileText className="h-5 w-5 text-blue-600 mt-0.5 mr-2" />
           <div>
-            <h3 className="font-semibold text-blue-800 mb-2">Format GeoJSON Requis</h3>
+            <h3 className="font-semibold text-blue-800 mb-2">Formats acceptés</h3>
             <p className="text-blue-700 text-sm mb-3">
-              Importez vos zones de couverture au format GeoJSON avec des polygones (zones) et des points (points de service).
+              Fichiers Google Earth (.kmz ou .kml) : un fichier par zone, le nom du fichier
+              devient le nom de la zone (ex. CA3Z05.kmz → CA3Z05) et chaque repère nommé
+              devient un boîtier. Vous pouvez en choisir plusieurs d'un coup. Les GeoJSON
+              et Excel restent acceptés.
             </p>
             <button
               onClick={downloadExample}
@@ -301,12 +348,14 @@ const ZoneImport = () => {
           <Upload className="h-12 w-12 text-gray-400 mx-auto mb-4" />
           <h3 className="text-lg font-semibold text-gray-700 mb-2">Import par Fichier</h3>
           <p className="text-gray-500 text-sm mb-4">
-            Sélectionnez un fichier .geojson ou .json
+            Fichiers Google Earth <strong>.kmz / .kml</strong> (plusieurs à la fois,
+            un fichier par zone), ou .geojson, .json, .xlsx
           </p>
           <input
             ref={fileInputRef}
             type="file"
-            accept=".json,.geojson,.xlsx"
+            accept=".kmz,.kml,.json,.geojson,.xlsx"
+            multiple
             onChange={handleFileSelect}
             className="hidden"
             id="file-upload"
@@ -316,7 +365,7 @@ const ZoneImport = () => {
             className="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 cursor-pointer transition-colors"
           >
             <Upload className="h-4 w-4 mr-2" />
-            Choisir un fichier
+            {readingKml ? 'Lecture…' : 'Choisir des fichiers'}
           </label>
         </div>
 
@@ -383,6 +432,39 @@ const ZoneImport = () => {
               </div>
             )}
           </div>
+          {kmlZones.length > 0 && (
+            <table className="w-full mt-4 text-sm">
+              <thead>
+                <tr className="text-left text-gray-500">
+                  <th className="py-1 font-medium">Fichier</th>
+                  <th className="py-1 font-medium">Zone (modifiable)</th>
+                  <th className="py-1 font-medium text-right">Boîtiers</th>
+                  <th className="py-1 font-medium text-right">Contour</th>
+                </tr>
+              </thead>
+              <tbody>
+                {kmlZones.map((z, i) => (
+                  <tr key={z.fileName} className="border-t border-gray-200">
+                    <td className="py-1 pr-2 text-gray-700">{z.fileName}</td>
+                    <td className="py-1 pr-2">
+                      <input
+                        value={z.zone}
+                        onChange={(e) => renameKmlZone(i, e.target.value)}
+                        className="w-full max-w-[12rem] px-2 py-1 border border-gray-300 rounded"
+                      />
+                    </td>
+                    <td className="py-1 text-right">
+                      {z.boxes.length}
+                      {z.unnamed > 0 && (
+                        <span className="text-amber-600" title="Repères sans nom ignorés"> (+{z.unnamed} sans nom)</span>
+                      )}
+                    </td>
+                    <td className="py-1 text-right">{z.polygons ? 'oui' : '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
         </div>
       )}
 

@@ -17,7 +17,7 @@ const CoverageAdmin = () => {
       id: 'import',
       label: 'Import de Zones',
       icon: Upload,
-      description: 'Importer de nouvelles zones depuis des fichiers GeoJSON'
+      description: 'Importer des zones depuis Google Earth (.kmz/.kml), GeoJSON ou Excel'
     },
     {
       id: 'settings',
