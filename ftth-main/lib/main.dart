@@ -146,7 +146,8 @@ void main() async {
   pref = await SharedPreferences.getInstance();
 
   runApp(
-    ScreenUtilInit(
+    PhoneFrame(
+      child: ScreenUtilInit(
       minTextAdapt: true,
       builder: (BuildContext context, Widget? child) {
         return GetMaterialApp(
@@ -177,7 +178,41 @@ void main() async {
         );
       },
     ),
+    ),
   );
+}
+
+/// Sur le web (écran d'ordinateur ou tablette), l'application garde une
+/// largeur de téléphone, centrée sur un fond bleu Moov. Sans cela,
+/// flutter_screenutil agrandit toute l'interface à la largeur de l'écran.
+/// Sur mobile, l'application occupe tout l'écran comme avant.
+class PhoneFrame extends StatelessWidget {
+  const PhoneFrame({super.key, required this.child});
+
+  static const double maxWidth = 480;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!kIsWeb) return child;
+    final media = MediaQuery.maybeOf(context) ?? MediaQueryData.fromView(View.of(context));
+    if (media.size.width <= maxWidth) return child;
+
+    return ColoredBox(
+      color: AppColors.primaryColor,
+      child: Center(
+        child: SizedBox(
+          width: maxWidth,
+          child: ClipRect(
+            child: MediaQuery(
+              data: media.copyWith(size: Size(maxWidth, media.size.height)),
+              child: child,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 void _configureEasyLoading() {
