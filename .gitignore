@@ -10,3 +10,4 @@ OAUTH2.txt
 node_modules/
 build/
 .dart_tool/
+!react/frontend/.env.production
