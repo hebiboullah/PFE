@@ -149,10 +149,16 @@ void main() async {
     PhoneFrame(
       child: ScreenUtilInit(
       minTextAdapt: true,
-      // Calcule l'échelle sur la taille fournie par PhoneFrame (web),
-      // et non sur toute la fenêtre du navigateur.
-      useInheritedMediaQuery: true,
       builder: (BuildContext context, Widget? child) {
+        // Web : flutter_screenutil 5.9 lit toujours la taille de la fenêtre
+        // entière. On recalcule l'échelle sur la largeur du cadre téléphone
+        // fournie par PhoneFrame.
+        if (kIsWeb) {
+          final frame = MediaQuery.maybeOf(context);
+          if (frame != null) {
+            ScreenUtil.configure(data: frame, minTextAdapt: true);
+          }
+        }
         return GetMaterialApp(
           title: "Moov FTTH",
           theme: buildAppTheme(),
