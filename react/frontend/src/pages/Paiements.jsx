@@ -7,15 +7,34 @@ import {
   Badge, Card, EmptyState, ErrorState, Modal, PageHeader, SearchInput, Select, Spinner, StatCard, Table, Td, Th, useAsync,
 } from '../components/ui';
 import { PAYMENT_METHOD_LABELS, PAYMENT_REFERENCE_LABELS, PAYMENT_STATUS, formatDate, formatMRU } from '../utils/format';
+import { useLiveReload } from '../services/realtimeService';
+import { ArrowDownTrayIcon } from '@heroicons/react/24/outline';
+import { exportCsv } from '../utils/exportCsv';
+import { tr } from '../i18n/tr';
 
 const referenceLink = (p) => {
   if (p.reference_type === 'service_request' && p.reference_id) return `/services/${p.reference_id}`;
   if (p.reference_type === 'speed_change' && p.reference_id) return `/speed-changes/${p.reference_id}`;
+  if (p.reference_type === 'facture') return '/factures';
   return `/demandes/${p.subscription_id}`;
 };
 
+const EXPORT_COLUMNS = [
+  ['subscriptions.code_client', 'Code client'],
+  ['subscriptions.full_name', 'Client'],
+  ['subscriptions.phone1', 'Téléphone'],
+  ['reference_type', 'Objet', (p) => PAYMENT_REFERENCE_LABELS[p.reference_type] || p.reference_type],
+  ['amount_mru', 'Montant (MRU)'],
+  ['method', 'Méthode', (p) => PAYMENT_METHOD_LABELS[p.method] || p.method],
+  ['status', 'Statut', (p) => PAYMENT_STATUS[p.status]?.label || p.status],
+  ['rejection_reason', 'Motif de rejet'],
+  ['created_at', 'Déposé le'],
+  ['validated_at', 'Traité le'],
+];
+
 const Paiements = () => {
   const { data, loading, error, reload } = useAsync(listPayments, []);
+  useLiveReload(['payments'], () => reload({ silent: true }));
   const [filters, setFilters] = useState({ status: 'en_attente_validation', ref: '', q: '' });
   const [rejecting, setRejecting] = useState(null);
   const [reason, setReason] = useState('');
@@ -49,7 +68,7 @@ const Paiements = () => {
     try {
       const url = await resolveProofUrl(p.proof_url);
       if (url) window.open(url, '_blank', 'noopener');
-      else toast.info('Aucun justificatif');
+      else toast.info(tr("Aucun justificatif"));
     } catch (e) {
       toast.error(e.message || 'Justificatif inaccessible');
     }
@@ -60,7 +79,7 @@ const Paiements = () => {
     setBusyId(p.id);
     try {
       await validatePayment(p.id);
-      toast.success('Paiement validé — le dossier passe à l’étape suivante');
+      toast.success(tr("Paiement validé — le dossier passe à l’étape suivante"));
       reload();
     } catch (e) {
       toast.error(e.message || 'Validation impossible');
@@ -74,7 +93,7 @@ const Paiements = () => {
     setBusyId(rejecting.id);
     try {
       await rejectPayment(rejecting.id, reason);
-      toast.success('Paiement rejeté');
+      toast.success(tr("Paiement rejeté"));
       setRejecting(null);
       setReason('');
       reload();
@@ -87,25 +106,33 @@ const Paiements = () => {
 
   return (
     <div>
-      <PageHeader title="Paiements" subtitle="Justificatifs de paiement envoyés depuis l'application mobile." />
+      <PageHeader
+        title={tr("Paiements")}
+        subtitle={tr("Justificatifs de paiement envoyés depuis l'application mobile.")}
+        actions={
+            <button type="button" className="btn-secondary inline-flex items-center gap-1" disabled={filtered.length === 0} onClick={() => exportCsv('paiements', EXPORT_COLUMNS, filtered)}>
+              <ArrowDownTrayIcon className="h-4 w-4" /> {tr('Exporter')} ({filtered.length})
+            </button>
+        }
+      />
 
       <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <StatCard label="À valider" value={stats.pending} icon={ClockIcon} accent="accent" />
-        <StatCard label="Montant validé" value={formatMRU(stats.validatedAmount)} icon={BanknotesIcon} accent="success" />
-        <StatCard label="Rejetés" value={stats.rejected} icon={XCircleIcon} accent="danger" />
+        <StatCard label={tr("À valider")} value={stats.pending} icon={ClockIcon} accent="accent" />
+        <StatCard label={tr("Montant validé")} value={formatMRU(stats.validatedAmount)} icon={BanknotesIcon} accent="success" />
+        <StatCard label={tr("Rejetés")} value={stats.rejected} icon={XCircleIcon} accent="danger" />
       </div>
 
       <Card className="mb-6">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          <SearchInput value={filters.q} onChange={(q) => setFilters((p) => ({ ...p, q }))} placeholder="Client, code client, téléphone…" />
+          <SearchInput value={filters.q} onChange={(q) => setFilters((p) => ({ ...p, q }))} placeholder={tr("Client, code client, téléphone…")} />
           <Select
-            label="Statut"
+            label={tr("Statut")}
             value={filters.status}
             onChange={(status) => setFilters((p) => ({ ...p, status }))}
             options={[['', 'Tous'], ...Object.entries(PAYMENT_STATUS).map(([k, v]) => [k, v.label])]}
           />
           <Select
-            label="Objet"
+            label={tr("Objet")}
             value={filters.ref}
             onChange={(ref) => setFilters((p) => ({ ...p, ref }))}
             options={[['', 'Tous'], ...Object.entries(PAYMENT_REFERENCE_LABELS)]}
@@ -118,18 +145,18 @@ const Paiements = () => {
       {!loading && !error && (
         <Card padded={false}>
           {filtered.length === 0 ? (
-            <EmptyState text="Aucun paiement ne correspond aux filtres." />
+            <EmptyState text={tr("Aucun paiement ne correspond aux filtres.")} />
           ) : (
             <Table
               head={
                 <>
-                  <Th>Client</Th>
-                  <Th>Objet</Th>
-                  <Th className="text-right">Montant</Th>
-                  <Th>Méthode</Th>
-                  <Th>Déposé le</Th>
-                  <Th>Statut</Th>
-                  <Th className="text-right">Actions</Th>
+                  <Th>{tr("Client")}</Th>
+                  <Th>{tr("Objet")}</Th>
+                  <Th className="text-right">{tr("Montant")}</Th>
+                  <Th>{tr("Méthode")}</Th>
+                  <Th>{tr("Déposé le")}</Th>
+                  <Th>{tr("Statut")}</Th>
+                  <Th className="text-right">{tr("Actions")}</Th>
                 </>
               }
             >
@@ -144,11 +171,11 @@ const Paiements = () => {
                     </Td>
                     <Td>
                       <Link className="text-primary-600 hover:underline dark:text-primary-400" to={referenceLink(p)}>
-                        {PAYMENT_REFERENCE_LABELS[p.reference_type] || 'Abonnement'}
+                        {tr(PAYMENT_REFERENCE_LABELS[p.reference_type] || 'Abonnement')}
                       </Link>
                     </Td>
                     <Td className="text-right tabular-nums">{formatMRU(p.amount_mru)}</Td>
-                    <Td>{PAYMENT_METHOD_LABELS[p.method] || p.method}</Td>
+                    <Td>{tr(PAYMENT_METHOD_LABELS[p.method] || p.method)}</Td>
                     <Td>{formatDate(p.created_at, true)}</Td>
                     <Td>
                       <Badge tone={st.tone}>{st.label}</Badge>
@@ -157,15 +184,15 @@ const Paiements = () => {
                     <Td className="text-right">
                       <div className="flex justify-end gap-2">
                         <button type="button" className="btn-secondary !px-3 !py-1 text-xs" onClick={() => openProof(p)}>
-                          Justificatif
+                          {tr("Justificatif")}
                         </button>
                         {pending && (
                           <>
                             <button type="button" disabled={busyId === p.id} className="btn-danger !px-3 !py-1 text-xs" onClick={() => setRejecting(p)}>
-                              Rejeter
+                              {tr("Rejeter")}
                             </button>
                             <button type="button" disabled={busyId === p.id} className="btn-primary !px-3 !py-1 text-xs" onClick={() => onValidate(p)}>
-                              Valider
+                              {tr("Valider")}
                             </button>
                           </>
                         )}
@@ -181,20 +208,20 @@ const Paiements = () => {
 
       <Modal
         open={Boolean(rejecting)}
-        title="Rejeter le paiement"
+        title={tr("Rejeter le paiement")}
         onClose={() => setRejecting(null)}
         footer={
           <>
-            <button type="button" className="btn-secondary" onClick={() => setRejecting(null)}>Fermer</button>
-            <button type="button" className="btn-danger" disabled={!reason.trim() || busyId} onClick={onReject}>Rejeter</button>
+            <button type="button" className="btn-secondary" onClick={() => setRejecting(null)}>{tr("Fermer")}</button>
+            <button type="button" className="btn-danger" disabled={!reason.trim() || busyId} onClick={onReject}>{tr("Rejeter")}</button>
           </>
         }
       >
         <p className="mb-3">
           Le motif est enregistré avec le paiement de {rejecting?.subscriptions?.full_name || 'ce client'} et reste consultable ici.
         </p>
-        <label className="form-label" htmlFor="reject-reason">Motif du rejet</label>
-        <textarea id="reject-reason" rows={3} className="form-input" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Ex. : montant incorrect, justificatif illisible…" />
+        <label className="form-label" htmlFor="reject-reason">{tr("Motif du rejet")}</label>
+        <textarea id="reject-reason" rows={3} className="form-input" value={reason} onChange={(e) => setReason(e.target.value)} placeholder={tr("Ex. : montant incorrect, justificatif illisible…")} />
       </Modal>
     </div>
   );

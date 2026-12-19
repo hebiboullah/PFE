@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../contexts/AuthContext';
+import { tr } from '../i18n/tr';
 
 const Login = () => {
   const { t, i18n } = useTranslation();
@@ -52,17 +53,17 @@ const Login = () => {
             <img src={`${process.env.PUBLIC_URL}/moov.png`} alt="" className="h-8 w-8 object-contain" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
           </span>
           <div>
-            <p className="font-bold text-white">Moov Mauritel</p>
-            <p className="text-sm text-accent-300">Fibre FTTH</p>
+            <p className="font-bold text-white">{tr("Moov Mauritel")}</p>
+            <p className="text-sm text-accent-300">{tr("Fibre FTTH")}</p>
           </div>
         </div>
         <div className="relative">
           <h1 className="text-4xl font-bold leading-tight text-white">
-            La fibre, du dossier
-            <br />à l’activation.
+            {tr("La fibre, du dossier")}
+            <br />{tr("à l’activation.")}
           </h1>
           <p className="mt-4 max-w-md text-primary-100">
-            Abonnements, paiements, interventions et dérangements : tout le suivi FTTH au même endroit.
+            {tr("Abonnements, paiements, interventions et dérangements : tout le suivi FTTH au même endroit.")}
           </p>
         </div>
         <p className="relative text-xs text-primary-300">© {new Date().getFullYear()} Moov Mauritel — Backoffice FTTH</p>
@@ -72,7 +73,7 @@ const Login = () => {
       <div className="flex items-center justify-center px-6 py-12">
         <div className="w-full max-w-sm">
           <div className="mb-8 flex items-center justify-between">
-            <span className="text-sm font-semibold text-primary-700 dark:text-primary-300 lg:hidden">Moov Mauritel · FTTH</span>
+            <span className="text-sm font-semibold text-primary-700 dark:text-primary-300 lg:hidden">{tr("Moov Mauritel · FTTH")}</span>
             <div className="ml-auto flex gap-1 rounded-lg bg-gray-100 p-1 text-xs dark:bg-gray-800">
               {[['fr', 'FR'], ['ar', 'ع']].map(([code, label]) => (
                 <button
@@ -90,17 +91,17 @@ const Login = () => {
           </div>
 
           <h2 className="text-2xl font-bold text-gray-900 dark:text-white">{t('auth.login', 'Connexion')}</h2>
-          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">Espace réservé au personnel Moov Mauritel.</p>
+          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">{tr("Espace réservé au personnel Moov Mauritel.")}</p>
 
           <form className="mt-8 space-y-5" onSubmit={handleSubmit} noValidate>
             <div>
-              <label htmlFor="email" className="form-label">E-mail</label>
+              <label htmlFor="email" className="form-label">{tr("E-mail")}</label>
               <input
                 id="email"
                 type="email"
                 autoComplete="username"
                 className="form-input"
-                placeholder="prenom.nom@moov.mr"
+                placeholder={tr("prenom.nom@moov.mr")}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />
@@ -137,7 +138,7 @@ const Login = () => {
           <p className="mt-8 text-center text-sm text-gray-500 dark:text-gray-400">
             Nouveau membre du personnel ?{' '}
             <Link to="/staff-register" className="font-medium text-primary-600 hover:underline dark:text-primary-400">
-              Créer un compte
+              {tr("Créer un compte")}
             </Link>
           </p>
         </div>

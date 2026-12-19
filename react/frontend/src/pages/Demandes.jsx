@@ -9,14 +9,29 @@ import {
   Badge, Card, EmptyState, ErrorState, PageHeader, SearchInput, Select, Spinner, Table, Td, Th, useAsync,
 } from '../components/ui';
 import { formatDate } from '../utils/format';
+import { useLiveReload } from '../services/realtimeService';
+import { ArrowDownTrayIcon } from '@heroicons/react/24/outline';
+import { exportCsv } from '../utils/exportCsv';
+import { tr } from '../i18n/tr';
 
 const PAGE_SIZE = 25;
 const BADGE_TONE = { 'badge-warning': 'warning', 'badge-info': 'info', 'badge-success': 'success', 'badge-danger': 'danger' };
 const EMPTY_FILTER = { q: '', status: '', speed: '', dateFrom: '', dateTo: '' };
 
+const EXPORT_COLUMNS = [
+  ['code_client', 'Code client'],
+  ['full_name', 'Client'],
+  ['phone1', 'Téléphone'],
+  ['package', 'Offre'],
+  ['status', 'Statut', (d) => getStatusMeta(d.status).label],
+  ['address', 'Adresse'],
+  ['created_at', 'Déposé le'],
+];
+
 const Demandes = () => {
   const navigate = useNavigate();
   const { data, loading, error, reload } = useAsync(getAllInstallationRequests, []);
+  useLiveReload(['subscriptions', 'payments'], () => reload({ silent: true }));
   const [overrides, setOverrides] = useState({});
   const [filter, setFilter] = useState(EMPTY_FILTER);
   const [page, setPage] = useState(1);
@@ -62,37 +77,44 @@ const Demandes = () => {
   return (
     <div>
       <PageHeader
-        title="Abonnements FTTH"
+        title={tr("Abonnements FTTH")}
         subtitle={`${demandes.length} dossier(s) · de la demande à l'activation de la ligne.`}
-        actions={<button type="button" className="btn-secondary" onClick={reload}>Actualiser</button>}
+        actions={
+          <>
+            <button type="button" className="btn-secondary inline-flex items-center gap-1" disabled={filtered.length === 0} onClick={() => exportCsv('abonnements', EXPORT_COLUMNS, filtered)}>
+              <ArrowDownTrayIcon className="h-4 w-4" /> {tr('Exporter')} ({filtered.length})
+            </button>
+            <button type="button" className="btn-secondary" onClick={() => reload()}>{tr("Actualiser")}</button>
+          </>
+        }
       />
 
       <Card className="mb-6">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-6">
           <div className="xl:col-span-2">
-            <SearchInput value={filter.q} onChange={setF('q')} placeholder="Nom, code client, téléphone, adresse…" />
+            <SearchInput value={filter.q} onChange={setF('q')} placeholder={tr("Nom, code client, téléphone, adresse…")} />
           </div>
           <Select
-            label="Statut"
+            label={tr("Statut")}
             value={filter.status}
             onChange={setF('status')}
             options={[['', 'Tous'], ...SUBSCRIPTION_STATUS_ORDER.map((s) => [s, getStatusMeta(s).label])]}
           />
-          <Select label="Débit" value={filter.speed} onChange={setF('speed')} options={[['', 'Tous'], ['100 Mbps', '100 Mbps'], ['200 Mbps', '200 Mbps'], ['500 Mbps', '500 Mbps']]} />
+          <Select label={tr("Débit")} value={filter.speed} onChange={setF('speed')} options={[['', 'Tous'], ['100 Mbps', '100 Mbps'], ['200 Mbps', '200 Mbps'], ['500 Mbps', '500 Mbps']]} />
           <div className="grid grid-cols-2 gap-2 md:col-span-2 xl:col-span-2">
             <label className="block">
-              <span className="form-label">Du</span>
+              <span className="form-label">{tr("Du")}</span>
               <input type="date" className="form-input" value={filter.dateFrom} onChange={(e) => setF('dateFrom')(e.target.value)} />
             </label>
             <label className="block">
-              <span className="form-label">Au</span>
+              <span className="form-label">{tr("Au")}</span>
               <input type="date" className="form-input" value={filter.dateTo} onChange={(e) => setF('dateTo')(e.target.value)} />
             </label>
           </div>
         </div>
         {JSON.stringify(filter) !== JSON.stringify(EMPTY_FILTER) && (
           <button type="button" className="mt-3 text-sm font-medium text-primary-600 hover:underline" onClick={() => { setFilter(EMPTY_FILTER); setPage(1); }}>
-            Réinitialiser les filtres
+            {tr("Réinitialiser les filtres")}
           </button>
         )}
       </Card>
@@ -102,17 +124,17 @@ const Demandes = () => {
       {!loading && !error && (
         <Card padded={false}>
           {visible.length === 0 ? (
-            <EmptyState text="Aucun dossier ne correspond aux filtres." />
+            <EmptyState text={tr("Aucun dossier ne correspond aux filtres.")} />
           ) : (
             <Table
               head={
                 <>
-                  <Th>Code client</Th>
-                  <Th>Client</Th>
-                  <Th>Offre</Th>
-                  <Th>Statut</Th>
-                  <Th>Déposé le</Th>
-                  <Th className="text-right">Actions</Th>
+                  <Th>{tr("Code client")}</Th>
+                  <Th>{tr("Client")}</Th>
+                  <Th>{tr("Offre")}</Th>
+                  <Th>{tr("Statut")}</Th>
+                  <Th>{tr("Déposé le")}</Th>
+                  <Th className="text-right">{tr("Actions")}</Th>
                 </>
               }
             >
@@ -129,7 +151,7 @@ const Demandes = () => {
                       <div className="text-xs text-gray-400">{d.phone1}</div>
                     </Td>
                     <Td>{pkg.speedLabel !== '-' ? pkg.speedLabel : d.package || '-'}</Td>
-                    <Td><Badge tone={BADGE_TONE[meta.badgeClass] || 'neutral'}>{meta.label}</Badge></Td>
+                    <Td><Badge tone={BADGE_TONE[meta.badgeClass] || 'neutral'}>{tr(meta.label)}</Badge></Td>
                     <Td>{formatDate(d.created_at, true)}</Td>
                     <Td className="text-right">
                       <div className="flex items-center justify-end gap-2">
@@ -139,17 +161,17 @@ const Demandes = () => {
                           </button>
                         )}
                         <select
-                          aria-label="Changer le statut"
+                          aria-label={tr("Changer le statut")}
                           className="form-input !w-40 !py-1 text-xs"
                           value={d.status || ''}
                           onChange={(e) => updateStatus(d, e.target.value)}
                         >
                           {SUBSCRIPTION_STATUS_ORDER.map((s) => (
-                            <option key={s} value={s}>{getStatusMeta(s).label}</option>
+                            <option key={s} value={s}>{tr(getStatusMeta(s).label)}</option>
                           ))}
                         </select>
                         <button type="button" className="btn-primary !px-3 !py-1 text-xs" onClick={() => navigate(`/demandes/${d.id}`)}>
-                          Ouvrir
+                          {tr("Ouvrir")}
                         </button>
                       </div>
                     </Td>
@@ -163,9 +185,9 @@ const Demandes = () => {
               {filtered.length === 0 ? 0 : (current - 1) * PAGE_SIZE + 1}–{Math.min(current * PAGE_SIZE, filtered.length)} sur {filtered.length}
             </span>
             <div className="flex gap-2">
-              <button type="button" className="btn-secondary !px-3 !py-1" disabled={current <= 1} onClick={() => setPage(current - 1)}>Précédent</button>
+              <button type="button" className="btn-secondary !px-3 !py-1" disabled={current <= 1} onClick={() => setPage(current - 1)}>{tr("Précédent")}</button>
               <span className="self-center">{current} / {pages}</span>
-              <button type="button" className="btn-secondary !px-3 !py-1" disabled={current >= pages} onClick={() => setPage(current + 1)}>Suivant</button>
+              <button type="button" className="btn-secondary !px-3 !py-1" disabled={current >= pages} onClick={() => setPage(current + 1)}>{tr("Suivant")}</button>
             </div>
           </footer>
         </Card>

@@ -15,6 +15,7 @@ import {
   validatePayment,
 } from '../services/installationRequestService';
 import { getApproveTargetStatus, getPackageMeta, getStatusMeta, SUBSCRIPTION_STATUS, SUBSCRIPTION_STATUS_ORDER } from '../constants/subscriptions';
+import { DocumentLink, DocumentPreview } from '../components/DocumentLink';
 
 const DemandeDetails = () => {
   const { t } = useTranslation();
@@ -517,14 +518,7 @@ const DemandeDetails = () => {
                     </div>
 
                     {latestPayment.proof_url ? (
-                      <a
-                        href={latestPayment.proof_url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-block text-sm text-blue-600 hover:text-blue-800"
-                      >
-                        Voir preuve
-                      </a>
+                      <DocumentLink value={latestPayment.proof_url} label="Voir le justificatif" />
                     ) : (
                       <p className="text-sm text-gray-500 dark:text-gray-400">Aucune preuve fournie</p>
                     )}
@@ -676,50 +670,19 @@ const DemandeDetails = () => {
             </div>
             
             <div className="card">
-              <h2 className="text-lg font-semibold mb-4">{t('demandes.documents')}</h2>
-              
-              <div className="space-y-3">
-                <div className="flex items-center p-3 border border-gray-200 dark:border-gray-700 rounded-md">
-                  <div className="mr-3 bg-blue-100 dark:bg-blue-900 p-2 rounded">
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-blue-600 dark:text-blue-400" viewBox="0 0 20 20" fill="currentColor">
-                      <path fillRule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clipRule="evenodd" />
-                    </svg>
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-gray-900 dark:text-white truncate">
-                      Pièce d'identité
-                    </p>
-                    <p className="text-xs text-gray-500 dark:text-gray-400">
-                      PDF • 1.2 MB
-                    </p>
-                  </div>
-                  <button className="ml-2 text-primary-600 hover:text-primary-800 dark:text-primary-400 dark:hover:text-primary-300">
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                      <path fillRule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clipRule="evenodd" />
-                    </svg>
-                  </button>
-                </div>
-                
-                <div className="flex items-center p-3 border border-gray-200 dark:border-gray-700 rounded-md">
-                  <div className="mr-3 bg-green-100 dark:bg-green-900 p-2 rounded">
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-green-600 dark:text-green-400" viewBox="0 0 20 20" fill="currentColor">
-                      <path fillRule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clipRule="evenodd" />
-                    </svg>
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-gray-900 dark:text-white truncate">
-                      Justificatif de domicile
-                    </p>
-                    <p className="text-xs text-gray-500 dark:text-gray-400">
-                      PDF • 0.8 MB
-                    </p>
-                  </div>
-                  <button className="ml-2 text-primary-600 hover:text-primary-800 dark:text-primary-400 dark:hover:text-primary-300">
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                      <path fillRule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clipRule="evenodd" />
-                    </svg>
-                  </button>
-                </div>
+              <h2 className="text-lg font-semibold mb-1">{t('demandes.documents')}</h2>
+              <p className="mb-4 text-xs text-gray-500 dark:text-gray-400">
+                Documents privés : chaque ouverture crée un lien temporaire (10 min).
+              </p>
+              <div className="grid grid-cols-2 gap-3">
+                <DocumentPreview
+                  value={demande.identity_photo_url}
+                  title={`Pièce d'identité${demande.identity_type ? ` (${demande.identity_type})` : ''}${demande.nni ? ` · ${demande.nni}` : ''}`}
+                />
+                <DocumentPreview
+                  value={demande.bill_photo_url}
+                  title={`Justificatif de domicile${demande.bill_type ? ` (${demande.bill_type})` : ''}`}
+                />
               </div>
             </div>
           </div>

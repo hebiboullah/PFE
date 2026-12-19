@@ -84,16 +84,8 @@ export const rejectPayment = async (paymentId, reason) => {
   return data;
 };
 
-/** Les justificatifs peuvent être une URL complète ou un chemin dans le bucket. */
-export const resolveProofUrl = async (proofUrl) => {
-  if (!proofUrl) return null;
-  if (/^https?:\/\//i.test(proofUrl)) return proofUrl;
-  const { data, error } = await client()
-    .storage.from('subscription-documents')
-    .createSignedUrl(proofUrl, 60 * 10);
-  if (error) throw error;
-  return data?.signedUrl ?? null;
-};
+/** Justificatif : URL signée temporaire (bucket privé, voir documentService). */
+export { resolveDocumentUrl as resolveProofUrl } from './documentService';
 
 // ---------------------------------------------------------------------------
 // Utilisateurs (admin)

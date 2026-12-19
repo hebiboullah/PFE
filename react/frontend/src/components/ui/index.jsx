@@ -1,4 +1,5 @@
 import React from 'react';
+import { tr } from '../../i18n/tr';
 
 const TONES = {
   success: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20 dark:bg-emerald-500/10 dark:text-emerald-300',
@@ -10,7 +11,7 @@ const TONES = {
 
 export const Badge = ({ tone = 'neutral', children }) => (
   <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${TONES[tone] || TONES.neutral}`}>
-    {children}
+    {typeof children === 'string' ? tr(children) : children}
   </span>
 );
 
@@ -28,7 +29,7 @@ export const Card = ({ title, actions, children, className = '', padded = true }
   <section className={`rounded-xl border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800 ${className}`}>
     {(title || actions) && (
       <header className="flex items-center justify-between border-b border-gray-100 px-5 py-3 dark:border-gray-700">
-        <h2 className="text-sm font-semibold text-gray-900 dark:text-white">{title}</h2>
+        <h2 className="text-sm font-semibold text-gray-900 dark:text-white">{typeof title === 'string' ? tr(title) : title}</h2>
         {actions}
       </header>
     )}
@@ -64,32 +65,32 @@ export const StatCard = ({ label, value, hint, icon: Icon, accent = 'primary' })
 export const Spinner = ({ label = 'Chargement…' }) => (
   <div className="flex h-64 flex-col items-center justify-center gap-3 text-sm text-gray-500">
     <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary-100 border-t-primary-600" />
-    {label}
+    {tr(label)}
   </div>
 );
 
 export const EmptyState = ({ title = 'Aucun résultat', text }) => (
   <div className="py-16 text-center">
-    <p className="text-sm font-semibold text-gray-900 dark:text-white">{title}</p>
-    {text && <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">{text}</p>}
+    <p className="text-sm font-semibold text-gray-900 dark:text-white">{tr(title)}</p>
+    {text && <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">{tr(text)}</p>}
   </div>
 );
 
 export const ErrorState = ({ error, onRetry }) => (
   <div className="rounded-xl border border-red-200 bg-red-50 p-5 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300">
-    <p className="font-semibold">Impossible de charger les données.</p>
+    <p className="font-semibold">{tr("Impossible de charger les données.")}</p>
     <p className="mt-1">{error?.message || String(error)}</p>
     {onRetry && (
       <button type="button" onClick={onRetry} className="btn-secondary mt-3">
-        Réessayer
+        {tr("Réessayer")}
       </button>
     )}
   </div>
 );
 
 export const Th = ({ children, className = '' }) => (
-  <th className={`px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 ${className}`}>
-    {children}
+  <th className={`px-4 py-3 text-start text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 ${className}`}>
+    {typeof children === 'string' ? tr(children) : children}
   </th>
 );
 
@@ -110,11 +111,11 @@ export const Table = ({ head, children }) => (
 
 export const Select = ({ label, value, onChange, options }) => (
   <label className="block">
-    <span className="form-label">{label}</span>
+    <span className="form-label">{tr(label)}</span>
     <select className="form-input" value={value} onChange={(e) => onChange(e.target.value)}>
       {options.map(([v, l]) => (
         <option key={v} value={v}>
-          {l}
+          {tr(l)}
         </option>
       ))}
     </select>
@@ -123,7 +124,7 @@ export const Select = ({ label, value, onChange, options }) => (
 
 export const SearchInput = ({ value, onChange, placeholder = 'Rechercher…' }) => (
   <label className="block">
-    <span className="form-label">Recherche</span>
+    <span className="form-label">{tr("Recherche")}</span>
     <input type="search" className="form-input" value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />
   </label>
 );
@@ -157,15 +158,21 @@ export const Modal = ({ open, title, onClose, children, footer }) => {
   );
 };
 
-/** Hook de chargement générique : { data, loading, error, reload } */
+/**
+ * Hook de chargement générique : { data, loading, error, reload }.
+ * reload({ silent: true }) recharge sans afficher l'écran de chargement
+ * (utilisé par le temps réel).
+ */
 export const useAsync = (fn, deps = []) => {
   const [state, setState] = React.useState({ data: null, loading: true, error: null });
-  const run = React.useCallback(async () => {
-    setState((s) => ({ ...s, loading: true, error: null }));
+  const run = React.useCallback(async (opts) => {
+    const silent = Boolean(opts && opts.silent);
+    if (!silent) setState((s) => ({ ...s, loading: true, error: null }));
     try {
       const data = await fn();
       setState({ data, loading: false, error: null });
     } catch (error) {
+      if (silent) return; // on garde les données affichées
       setState({ data: null, loading: false, error });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

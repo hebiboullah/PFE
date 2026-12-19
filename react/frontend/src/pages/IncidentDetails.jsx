@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { backofficeUpdateIncident, getIncidentById, INCIDENT_STATUS } from '../services/incidentSupabaseService';
+import { DocumentLink } from '../components/DocumentLink';
 
 const IncidentDetails = () => {
   const { id } = useParams();
@@ -203,14 +204,7 @@ const IncidentDetails = () => {
             {incident.attachment_url ? (
               <div className="mt-3">
                 Pièce jointe:{' '}
-                <a
-                  href={incident.attachment_url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-primary-600 hover:text-primary-900 dark:text-primary-400"
-                >
-                  Ouvrir
-                </a>
+                <DocumentLink value={incident.attachment_url} label="Ouvrir" />
               </div>
             ) : null}
           </div>

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ftth/app/widgets/payment_proof_dialog.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:ftth/main.dart';
@@ -704,7 +705,7 @@ class FactureView extends GetView<FactureController> {
                       SizedBox(width: 8.w),
                       Expanded(
                         child: Text(
-                          'Payez via wallet avec votre code client',
+                          'Payez via wallet avec votre code client, puis envoyez le reçu ici.',
                           style: TextStyle(
                             fontSize: 12.sp,
                             color: Colors.blue.shade700,
@@ -714,6 +715,33 @@ class FactureView extends GetView<FactureController> {
                     ],
                   ),
                   SizedBox(height: 12.h),
+                  PaymentStatusBanner(payment: controller.paymentForFacture('${facture['id']}')),
+                  if (controller.canPayFacture(facture)) ...[
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton.icon(
+                        onPressed: () => showPaymentProofDialog(
+                          subscriptionId: '${facture['subscription_id']}',
+                          referenceType: 'facture',
+                          referenceId: '${facture['id']}',
+                          defaultAmount: (montantTotal as num).round(),
+                          title: 'Payer la facture $codeFacture',
+                          onSubmitted: controller.fetchFactures,
+                        ),
+                        icon: Icon(Icons.upload_file, size: 16.sp),
+                        label: const Text('Payer cette facture (envoyer le reçu)'),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.orange,
+                          foregroundColor: Colors.white,
+                          padding: EdgeInsets.symmetric(vertical: 10.h),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8.r),
+                          ),
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: 8.h),
+                  ],
                   Row(
                     children: [
                       Expanded(

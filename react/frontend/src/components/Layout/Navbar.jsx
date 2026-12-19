@@ -6,6 +6,7 @@ import {
   Bars3Icon, BellIcon, ChevronDownIcon, MoonIcon, SunIcon,
 } from '@heroicons/react/24/outline';
 import { ROLE_LABELS } from '../../utils/format';
+import { tr } from '../../i18n/tr';
 
 const menuItemClass = (active) =>
   `block w-full px-4 py-2 text-left text-sm text-gray-700 dark:text-gray-200 ${active ? 'bg-gray-100 dark:bg-gray-700' : ''}`;
@@ -23,7 +24,7 @@ const Navbar = ({
           type="button"
           onClick={toggleSidebar}
           className="rounded-lg p-2 text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700 md:hidden"
-          aria-label="Ouvrir le menu"
+          aria-label={tr("Ouvrir le menu")}
         >
           <Bars3Icon className="h-6 w-6" />
         </button>
@@ -80,7 +81,7 @@ const Navbar = ({
               <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary-600 text-xs font-bold text-white">{initials}</span>
               <span className="hidden text-left leading-tight md:block">
                 <span className="block max-w-[12rem] truncate text-sm font-medium text-gray-800 dark:text-gray-100">{user?.email || 'Utilisateur'}</span>
-                <span className="block text-xs text-gray-500 dark:text-gray-400">{ROLE_LABELS[user?.role] || ''}</span>
+                <span className="block text-xs text-gray-500 dark:text-gray-400">{tr(ROLE_LABELS[user?.role] || '')}</span>
               </span>
               <ChevronDownIcon className="h-4 w-4 text-gray-400" />
             </Menu.Button>

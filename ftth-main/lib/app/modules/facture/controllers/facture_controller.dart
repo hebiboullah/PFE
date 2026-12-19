@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:ftth/app/services/auth_service.dart';
+import 'package:ftth/app/services/payment_service.dart';
 import 'package:ftth/app/services/storage_service.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -17,6 +18,9 @@ class FactureController extends GetxController {
   final currentMonthlyFactures = <Map<String, dynamic>>[].obs;
   // Paid factures
   final paidFactures = <Map<String, dynamic>>[].obs;
+
+  /// Derniers justificatifs envoyés, par référence (« facture:id »…).
+  final latestPayments = <String, Map<String, dynamic>>{}.obs;
 
   final isLoading = true.obs;
   final errorMessage = ''.obs;
@@ -38,6 +42,8 @@ class FactureController extends GetxController {
         errorMessage.value = 'Vous devez être connecté';
         return;
       }
+
+      latestPayments.assignAll(await PaymentService.latestByReference());
 
       // Try to use the new RPC function
       try {
@@ -83,6 +89,7 @@ class FactureController extends GetxController {
         final sub = f['subscriptions'] as Map<String, dynamic>?;
         factureList.add({
           'id': f['id'],
+          'subscription_id': f['subscription_id'],
           'code_facture': f['code_facture'],
           'facture_type': f['facture_type'],
           'montant_base': f['montant_base'] ?? 0,
@@ -152,46 +159,8 @@ class FactureController extends GetxController {
     }).toList();
   }
 
-  Future<void> markAsPaid(String factureId) async {
-    try {
-      final authService = Get.find<AuthService>();
-
-      // Try RPC first
-      try {
-        await _supabase.rpc(
-          'mark_facture_paid',
-          params: {
-            'p_facture_id': factureId,
-            'p_user_id': authService.user!.id,
-          },
-        );
-      } catch (e) {
-        // Fallback to direct update
-        await _supabase.from('factures').update({
-          'status': 'payee',
-          'date_paiement': DateTime.now().toIso8601String(),
-        }).eq('id', factureId);
-      }
-
-      Get.snackbar(
-        'Succès',
-        'Facture marquée comme payée',
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.green,
-        colorText: Colors.white,
-      );
-
-      await fetchFactures();
-    } catch (e) {
-      Get.snackbar(
-        'Erreur',
-        'Impossible de marquer la facture: $e',
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.red,
-        colorText: Colors.white,
-      );
-    }
-  }
+  // Le marquage « payée » est réservé au personnel (migration 033) :
+  // le client envoie un justificatif via showPaymentProofDialog.
 
   void copyCode(String code) {
     Clipboard.setData(ClipboardData(text: code));
@@ -370,4 +339,17 @@ class FactureController extends GetxController {
   }
 
   int get pendingCount => pendingFactures.length;
+
+  /// Dernier justificatif envoyé pour une facture.
+  Map<String, dynamic>? paymentForFacture(String? factureId) =>
+      PaymentService.pick(latestPayments, 'facture', factureId);
+
+  /// Le client peut envoyer un justificatif si la facture est en attente,
+  /// rattachée à un abonnement, et sans justificatif déjà en vérification.
+  bool canPayFacture(Map<String, dynamic> facture) {
+    if (facture['status'] != 'en_attente') return false;
+    if ('${facture['subscription_id'] ?? ''}'.isEmpty) return false;
+    final last = paymentForFacture('${facture['id']}');
+    return last == null || last['status'] == 'rejetee';
+  }
 }

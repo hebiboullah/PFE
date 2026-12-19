@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { BoltIcon } from '@heroicons/react/24/outline';
 import { Card } from './ui';
+import { tr } from '../i18n/tr';
 
 /**
  * Test de débit descendant : télécharge des décimales de π servies par
@@ -81,24 +82,24 @@ const SpeedTest = () => {
   const [label, color] = state.mbps ? rateLine(state.mbps) : ['', ''];
 
   return (
-    <Card title={<span className="inline-flex items-center gap-2"><BoltIcon className="h-5 w-5" /> Test de débit</span>}>
+    <Card title={<span className="inline-flex items-center gap-2"><BoltIcon className="h-5 w-5" /> {tr("Test de débit")}</span>}>
       <p className="text-sm text-gray-500 dark:text-gray-400">
-        Mesure le débit descendant et la latence de la connexion de cet appareil vers le backoffice.
+        {tr("Mesure le débit descendant et la latence de la connexion de cet appareil vers le backoffice.")}
       </p>
 
       {state.status === 'done' && (
         <div className="mt-4 grid grid-cols-2 gap-4">
           <div>
-            <p className="text-xs uppercase tracking-wide text-gray-500">Débit descendant</p>
+            <p className="text-xs uppercase tracking-wide text-gray-500">{tr("Débit descendant")}</p>
             <p className="text-3xl font-bold tabular-nums text-gray-900 dark:text-white">
-              {state.mbps >= 100 ? Math.round(state.mbps) : state.mbps.toFixed(1)} <span className="text-base font-medium">Mbit/s</span>
+              {state.mbps >= 100 ? Math.round(state.mbps) : state.mbps.toFixed(1)} <span className="text-base font-medium">{tr("Mbit/s")}</span>
             </p>
             <p className={`text-sm font-semibold ${color}`}>{label}</p>
           </div>
           <div>
-            <p className="text-xs uppercase tracking-wide text-gray-500">Latence</p>
+            <p className="text-xs uppercase tracking-wide text-gray-500">{tr("Latence")}</p>
             <p className="text-3xl font-bold tabular-nums text-gray-900 dark:text-white">
-              {Math.round(state.latency)} <span className="text-base font-medium">ms</span>
+              {Math.round(state.latency)} <span className="text-base font-medium">{tr("ms")}</span>
             </p>
           </div>
         </div>
@@ -110,14 +111,14 @@ const SpeedTest = () => {
 
       <div className="mt-4 flex items-center gap-3">
         <button type="button" className="btn-primary" onClick={run} disabled={state.status === 'running'}>
-          {state.status === 'running' ? state.step : state.status === 'done' ? 'Relancer' : 'Lancer le test'}
+          {state.status === 'running' ? state.step : state.status === 'done' ? tr('Relancer') : tr('Lancer le test')}
         </button>
         <a className="text-xs text-gray-500 hover:underline" href="/api/pi?n=1000" target="_blank" rel="noreferrer">
           API π : /api/pi?n=1000
         </a>
       </div>
       <p className="mt-3 text-xs text-gray-400">
-        Le résultat dépend aussi du Wi-Fi et de l'appareil. Pour mesurer la ligne fibre seule, branchez-vous en câble sur la box.
+        {tr("Le résultat dépend aussi du Wi-Fi et de l'appareil. Pour mesurer la ligne fibre seule, branchez-vous en câble sur la box.")}
       </p>
     </Card>
   );

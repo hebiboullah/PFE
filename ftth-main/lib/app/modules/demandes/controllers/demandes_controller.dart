@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'package:image_picker/image_picker.dart';
+import 'package:ftth/app/services/payment_service.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:ftth/app/services/auth_service.dart';
 import 'package:ftth/app/services/notification_service.dart';
-import 'package:ftth/app/services/storage_service.dart';
 
 class DemandesController extends GetxController {
+  /// Derniers paiements par référence (« type:id »).
+  final latestPayments = <String, Map<String, dynamic>>{}.obs;
+
   final _supabase = Supabase.instance.client;
 
   final demandes = <Map<String, dynamic>>[].obs;
@@ -131,6 +133,9 @@ class DemandesController extends GetxController {
         return;
       }
 
+      // Derniers justificatifs (chargés avant les listes pour l'affichage)
+      latestPayments.assignAll(await PaymentService.latestByReference());
+
       // Fetch subscriptions
       final response = await _supabase
           .from('subscriptions')
@@ -217,112 +222,20 @@ class DemandesController extends GetxController {
     String referenceType = 'subscription',
     String? referenceId,
   }) async {
-    try {
-      final authService = Get.find<AuthService>();
-      if (!authService.isLoggedIn) {
-        Get.snackbar(
-          'Erreur',
-          'Vous devez être connecté',
-          snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: Colors.red,
-          colorText: Colors.white,
-        );
-        return;
-      }
-
-      final resolvedReferenceId = referenceType == 'subscription'
-          ? (referenceId ?? subscriptionId)
-          : referenceId;
-
-      if (resolvedReferenceId == null || resolvedReferenceId.isEmpty) {
-        Get.snackbar(
-          'Erreur',
-          'Référence de paiement manquante',
-          snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: Colors.red,
-          colorText: Colors.white,
-        );
-        return;
-      }
-
-      final existing = await _supabase
-          .from('payments')
-          .select('id, status')
-          .eq('user_id', authService.user!.id)
-          .eq('reference_type', referenceType)
-          .eq('reference_id', resolvedReferenceId)
-          .eq('status', 'en_attente_validation')
-          .maybeSingle();
-
-      if (existing != null) {
-        Get.snackbar(
-          'Info',
-          'Une preuve de paiement est déjà en attente de validation.',
-          snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: Colors.orange,
-          colorText: Colors.white,
-        );
-        return;
-      }
-
-      final picker = ImagePicker();
-      final XFile? image = await picker.pickImage(
-        source: fromCamera ? ImageSource.camera : ImageSource.gallery,
-        imageQuality: 75,
-      );
-
-      if (image == null) {
-        return;
-      }
-
-      final proofUrl = await StorageService.uploadFile(
-        bucketName: 'subscription-documents',
-        file: image,
-        folder: 'payment-proofs',
-      );
-
-      if (proofUrl == null) {
-        Get.snackbar(
-          'Erreur',
-          'Impossible d\'uploader la preuve. Veuillez réessayer.',
-          snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: Colors.red,
-          colorText: Colors.white,
-        );
-        return;
-      }
-
-      await _supabase.from('payments').insert({
-        'subscription_id': subscriptionId,
-        'user_id': authService.user!.id,
-        'amount_mru': amountMru,
-        'method': method,
-        'status': 'en_attente_validation',
-        'proof_url': proofUrl,
-        'reference_type': referenceType,
-        'reference_id': resolvedReferenceId,
-      });
-
-      Get.snackbar(
-        'Succès',
-        'Preuve de paiement envoyée. Validation en cours.',
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.green,
-        colorText: Colors.white,
-        duration: const Duration(seconds: 4),
-      );
-
-      await fetchDemandes();
-    } catch (e) {
-      Get.snackbar(
-        'Erreur',
-        'Impossible d\'envoyer la preuve: $e',
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.red,
-        colorText: Colors.white,
-      );
-    }
+    final ok = await PaymentService.submitProof(
+      subscriptionId: subscriptionId,
+      amountMru: amountMru,
+      method: method,
+      fromCamera: fromCamera,
+      referenceType: referenceType,
+      referenceId: referenceId,
+    );
+    if (ok) await fetchDemandes();
   }
+
+  /// Dernier justificatif envoyé pour une référence (abonnement, service, débit).
+  Map<String, dynamic>? paymentFor(String referenceType, String? referenceId) =>
+      PaymentService.pick(latestPayments, referenceType, referenceId);
 
   /// Report that team has not arrived
   Future<void> reportTeamNotArrived(String subscriptionId, {String? message}) async {

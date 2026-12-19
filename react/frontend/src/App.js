@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { Suspense, lazy, useState, useEffect } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { useAuth } from './contexts/AuthContext';
 import { useTranslation } from 'react-i18next';
@@ -7,28 +7,29 @@ import RoleBasedRoute from './components/auth/RoleBasedRoute';
 // Layouts
 import Layout from './components/Layout/Layout';
 
-// Pages
+// Pages (chargées à la demande, sauf la connexion)
 import Login from './pages/Login';
+import { Spinner } from './components/ui';
 // Register import supprimé car non utilisé
-import StaffRegister from './pages/StaffRegister';
-import RequestPasswordReset from './pages/RequestPasswordReset';
-import ConfirmPasswordReset from './pages/ConfirmPasswordReset';
-import Dashboard from './pages/Dashboard';
-import Demandes from './pages/Demandes';
-import DemandeDetails from './pages/DemandeDetails';
-import ServiceRequests from './pages/ServiceRequests';
-import ServiceRequestDetails from './pages/ServiceRequestDetails';
-import SpeedChangeRequests from './pages/SpeedChangeRequests';
-import SpeedChangeRequestDetails from './pages/SpeedChangeRequestDetails';
-import Incidents from './pages/Incidents';
-import IncidentDetails from './pages/IncidentDetails';
-import Parametres from './pages/Parametres';
-import Users from './pages/Users';
-import Factures from './pages/Factures';
-import Paiements from './pages/Paiements';
-import Rapports from './pages/Rapports';
-import CoverageAdmin from './pages/admin/CoverageAdmin';
-import NotFound from './pages/NotFound';
+const StaffRegister = lazy(() => import('./pages/StaffRegister'));
+const RequestPasswordReset = lazy(() => import('./pages/RequestPasswordReset'));
+const ConfirmPasswordReset = lazy(() => import('./pages/ConfirmPasswordReset'));
+const Dashboard = lazy(() => import('./pages/Dashboard'));
+const Demandes = lazy(() => import('./pages/Demandes'));
+const DemandeDetails = lazy(() => import('./pages/DemandeDetails'));
+const ServiceRequests = lazy(() => import('./pages/ServiceRequests'));
+const ServiceRequestDetails = lazy(() => import('./pages/ServiceRequestDetails'));
+const SpeedChangeRequests = lazy(() => import('./pages/SpeedChangeRequests'));
+const SpeedChangeRequestDetails = lazy(() => import('./pages/SpeedChangeRequestDetails'));
+const Incidents = lazy(() => import('./pages/Incidents'));
+const IncidentDetails = lazy(() => import('./pages/IncidentDetails'));
+const Parametres = lazy(() => import('./pages/Parametres'));
+const Users = lazy(() => import('./pages/Users'));
+const Factures = lazy(() => import('./pages/Factures'));
+const Paiements = lazy(() => import('./pages/Paiements'));
+const Rapports = lazy(() => import('./pages/Rapports'));
+const CoverageAdmin = lazy(() => import('./pages/admin/CoverageAdmin'));
+const NotFound = lazy(() => import('./pages/NotFound'));
 
 function App() {
   const { loading } = useAuth(); // isAuthenticated supprimé car non utilisé
@@ -82,6 +83,7 @@ function App() {
 
   return (
     <div className="min-h-screen bg-gray-100 dark:bg-gray-900 text-gray-900 dark:text-gray-100 transition-colors">
+      <Suspense fallback={<Spinner label="Chargement de la page…" />}>
       <Routes>
         <Route path="/login" element={<Login />} />
         {/* Route /register supprimée - les clients doivent utiliser l'application Flutter */}
@@ -213,6 +215,7 @@ function App() {
         
         <Route path="*" element={<NotFound />} />
       </Routes>
+      </Suspense>
     </div>
   );
 }

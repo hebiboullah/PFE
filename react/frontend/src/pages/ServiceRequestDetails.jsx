@@ -10,6 +10,7 @@ import {
   SERVICE_REQUEST_STATUS,
   updateServiceRequestStatus,
 } from '../services/serviceRequestService';
+import { DocumentLink } from '../components/DocumentLink';
 
 const ServiceRequestDetails = () => {
   const { id } = useParams();
@@ -305,14 +306,7 @@ const ServiceRequestDetails = () => {
                   <div>Méthode: <span className="font-medium">{latestPayment.method}</span></div>
                   <div>
                     Preuve:{' '}
-                    <a
-                      href={latestPayment.proof_url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-primary-600 hover:text-primary-900 dark:text-primary-400"
-                    >
-                      Ouvrir
-                    </a>
+                    <DocumentLink value={latestPayment.proof_url} label="Ouvrir" />
                   </div>
 
                   {latestPayment.status === 'en_attente_validation' && (

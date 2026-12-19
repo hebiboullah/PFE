@@ -4,8 +4,9 @@ import Sidebar from './Sidebar';
 import Navbar from './Navbar';
 import NotificationsPanel from './NotificationsPanel';
 import { fetchNotifications, getReadIds, saveReadIds } from '../../services/notificationService';
+import { LIVE_TABLES, startRealtime, stopRealtime, useLiveReload } from '../../services/realtimeService';
 
-const REFRESH_MS = 60_000;
+const REFRESH_MS = 5 * 60_000; // filet de sécurité : le temps réel fait le reste
 
 const Layout = ({ children, toggleTheme, theme, changeLanguage }) => {
   const { user, logout } = useAuth();
@@ -34,6 +35,14 @@ const Layout = ({ children, toggleTheme, theme, changeLanguage }) => {
     const timer = setInterval(load, REFRESH_MS);
     return () => clearInterval(timer);
   }, [load]);
+
+  // Temps réel : notifications et listes mises à jour dès qu'un client agit.
+  useEffect(() => {
+    if (!isStaff) return undefined;
+    startRealtime();
+    return stopRealtime;
+  }, [isStaff]);
+  useLiveReload(LIVE_TABLES, load);
 
   const updateRead = (next) => {
     setReadIds(next);

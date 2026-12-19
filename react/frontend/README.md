@@ -43,7 +43,18 @@ ou `admin` (table `profiles`). Un nouveau membre crée son compte via
 - **Paramètres** : compte et changement de mot de passe.
 
 Les notifications (cloche) listent les dossiers des 14 derniers jours qui
-attendent une action.
+attendent une action. Elles se mettent à jour **en temps réel** (Supabase
+Realtime, migration 038), tout comme le tableau de bord et les listes
+Abonnements, Paiements et Factures.
+
+Les listes Abonnements, Paiements et Factures ont un bouton **Exporter** (CSV
+des lignes filtrées). Les documents des clients (pièce d'identité,
+justificatif de domicile, preuves de paiement, photos d'incident) sont
+**privés** : le backoffice les ouvre par lien signé valable 10 minutes.
+
+L'interface est disponible en **français et en arabe** (de droite à gauche) ;
+les textes des pages arabes sont dans `src/i18n/ar-pages.json` (clé = texte
+français, fonction `tr()`).
 
 ## Structure
 

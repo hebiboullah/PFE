@@ -7,6 +7,7 @@ import {
   Badge, Card, EmptyState, ErrorState, PageHeader, SearchInput, Select, Spinner, StatCard, Table, Td, Th, useAsync,
 } from '../components/ui';
 import { ROLE_LABELS, formatDate } from '../utils/format';
+import { tr } from '../i18n/tr';
 
 const ROLE_TONE = { admin: 'danger', staff: 'info', client: 'neutral' };
 
@@ -44,7 +45,7 @@ const Users = () => {
     setSavingId(u.id);
     try {
       await setUserRole(u.id, role);
-      toast.success('Rôle mis à jour');
+      toast.success(tr("Rôle mis à jour"));
       reload();
     } catch (e) {
       const msg = String(e.message || '');
@@ -57,21 +58,21 @@ const Users = () => {
   return (
     <div>
       <PageHeader
-        title="Utilisateurs et rôles"
-        subtitle="Pour ajouter un membre du personnel : il crée son compte sur la page « Inscription personnel », puis vous lui donnez ici le rôle Personnel."
+        title={tr("Utilisateurs et rôles")}
+        subtitle={tr("Pour ajouter un membre du personnel : il crée son compte sur la page « Inscription personnel », puis vous lui donnez ici le rôle Personnel.")}
       />
 
       <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <StatCard label="Administrateurs" value={counts.admin || 0} icon={ShieldCheckIcon} accent="danger" />
-        <StatCard label="Personnel" value={counts.staff || 0} icon={UserGroupIcon} />
-        <StatCard label="Clients" value={counts.client || 0} icon={UsersIcon} accent="accent" />
+        <StatCard label={tr("Administrateurs")} value={counts.admin || 0} icon={ShieldCheckIcon} accent="danger" />
+        <StatCard label={tr("Personnel")} value={counts.staff || 0} icon={UserGroupIcon} />
+        <StatCard label={tr("Clients")} value={counts.client || 0} icon={UsersIcon} accent="accent" />
       </div>
 
-      <Card className="mb-6" title="Droits par rôle">
+      <Card className="mb-6" title={tr("Droits par rôle")}>
         <ul className="grid gap-3 md:grid-cols-3">
           {ROLE_RIGHTS.map(([role, text]) => (
             <li key={role} className="rounded-lg bg-gray-50 p-3 text-sm dark:bg-gray-900/40">
-              <Badge tone={ROLE_TONE[role]}>{ROLE_LABELS[role]}</Badge>
+              <Badge tone={ROLE_TONE[role]}>{tr(ROLE_LABELS[role])}</Badge>
               <p className="mt-2 text-gray-600 dark:text-gray-400">{text}</p>
             </li>
           ))}
@@ -80,9 +81,9 @@ const Users = () => {
 
       <Card className="mb-6">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <SearchInput value={filters.q} onChange={(q) => setFilters((p) => ({ ...p, q }))} placeholder="E-mail, téléphone, nom, code client…" />
+          <SearchInput value={filters.q} onChange={(q) => setFilters((p) => ({ ...p, q }))} placeholder={tr("E-mail, téléphone, nom, code client…")} />
           <Select
-            label="Rôle"
+            label={tr("Rôle")}
             value={filters.role}
             onChange={(role) => setFilters((p) => ({ ...p, role }))}
             options={[['', 'Tous'], ...Object.entries(ROLE_LABELS)]}
@@ -100,12 +101,12 @@ const Users = () => {
             <Table
               head={
                 <>
-                  <Th>Compte</Th>
-                  <Th>Client</Th>
-                  <Th>Abonnements</Th>
-                  <Th>Créé le</Th>
-                  <Th>Dernière connexion</Th>
-                  <Th>Rôle</Th>
+                  <Th>{tr("Compte")}</Th>
+                  <Th>{tr("Client")}</Th>
+                  <Th>{tr("Abonnements")}</Th>
+                  <Th>{tr("Créé le")}</Th>
+                  <Th>{tr("Dernière connexion")}</Th>
+                  <Th>{tr("Rôle")}</Th>
                 </>
               }
             >
@@ -124,14 +125,14 @@ const Users = () => {
                   <Td>{formatDate(u.last_sign_in_at, true)}</Td>
                   <Td>
                     <select
-                      aria-label="Rôle"
+                      aria-label={tr("Rôle")}
                       className="form-input !w-40 !py-1"
                       value={u.role}
                       disabled={savingId === u.id || (u.id === user?.id)}
                       onChange={(e) => changeRole(u, e.target.value)}
                     >
                       {Object.entries(ROLE_LABELS).map(([k, l]) => (
-                        <option key={k} value={k}>{l}</option>
+                        <option key={k} value={k}>{tr(l)}</option>
                       ))}
                     </select>
                   </Td>

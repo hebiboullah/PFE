@@ -42,6 +42,20 @@ Migrations récentes importantes :
 |---|---|
 | `033_secure_factures_payment.sql` | Seul le personnel peut modifier une facture ou la marquer payée |
 | `034_backoffice_users_admin.sql` | Liste des comptes et gestion des rôles, réservées aux admins |
+| `035_private_subscription_documents.sql` | Pièces d'identité et justificatifs privés (lecture : propriétaire + personnel) |
+| `036` + `037` | Paiement des factures par justificatif ; lecture des factures limitée à l'utilisateur connecté |
+| `038_realtime_backoffice.sql` | Temps réel pour le backoffice |
+
+## Paiements côté client
+
+Le client envoie une photo du reçu (abonnement, service, changement de débit
+ou **facture**) depuis l'écran concerné (`showPaymentProofDialog`,
+`PaymentService`). Il voit ensuite l'état du justificatif (en vérification,
+validé, refusé avec le motif). Le personnel valide dans le backoffice ; la
+validation fait avancer le dossier ou marque la facture payée.
+
+Chaque abonnement affiche un suivi en 4 étapes (`SubscriptionProgress`) :
+demande, paiement, intervention, ligne active.
 
 ## Structure
 

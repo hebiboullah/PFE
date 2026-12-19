@@ -4,6 +4,7 @@ import { ArrowDownTrayIcon, EyeIcon } from '@heroicons/react/24/outline';
 import { REPORTS, periodStart } from '../services/backofficeService';
 import { Card, EmptyState, PageHeader, Select, Spinner, Table, Td, Th } from '../components/ui';
 import { formatDate, pick } from '../utils/format';
+import { tr } from '../i18n/tr';
 
 const PERIODS = [
   ['1', 'Mois en cours'],
@@ -99,21 +100,21 @@ const Rapports = () => {
 
   return (
     <div>
-      <PageHeader title="Rapports" subtitle="Exportez les données du backoffice pour une période donnée." />
+      <PageHeader title={tr("Rapports")} subtitle={tr("Exportez les données du backoffice pour une période donnée.")} />
 
       <Card className="mb-6">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-[1fr_1fr_auto] md:items-end">
-          <Select label="Données" value={type} onChange={setType} options={Object.entries(REPORTS).map(([k, r]) => [k, r.label])} />
-          <Select label="Période" value={months} onChange={setMonths} options={PERIODS} />
+          <Select label={tr("Données")} value={type} onChange={setType} options={Object.entries(REPORTS).map(([k, r]) => [k, r.label])} />
+          <Select label={tr("Période")} value={months} onChange={setMonths} options={PERIODS} />
           <div className="flex flex-wrap gap-2">
             <button type="button" className="btn-secondary inline-flex items-center gap-1" onClick={load} disabled={loading}>
-              <EyeIcon className="h-4 w-4" /> Aperçu
+              <EyeIcon className="h-4 w-4" /> {tr("Aperçu")}
             </button>
             <button type="button" className="btn-primary inline-flex items-center gap-1" onClick={exportXlsx} disabled={loading}>
-              <ArrowDownTrayIcon className="h-4 w-4" /> Excel
+              <ArrowDownTrayIcon className="h-4 w-4" /> {tr("Excel")}
             </button>
-            <button type="button" className="btn-secondary" onClick={exportCsv} disabled={loading}>CSV</button>
-            <button type="button" className="btn-secondary" onClick={exportPdf} disabled={loading}>PDF</button>
+            <button type="button" className="btn-secondary" onClick={exportCsv} disabled={loading}>{tr("CSV")}</button>
+            <button type="button" className="btn-secondary" onClick={exportPdf} disabled={loading}>{tr("PDF")}</button>
           </div>
         </div>
       </Card>
@@ -122,7 +123,7 @@ const Rapports = () => {
       {!loading && current && (
         <Card title={`${report.label} — ${current.length} ligne(s)`} padded={false}>
           {current.length === 0 ? (
-            <EmptyState text="Aucune donnée sur cette période." />
+            <EmptyState text={tr("Aucune donnée sur cette période.")} />
           ) : (
             <Table head={report.columns.map(([k, l]) => <Th key={k}>{l}</Th>)}>
               {toRows(report, current.slice(0, 50)).map((row, i) => (
@@ -131,7 +132,7 @@ const Rapports = () => {
               ))}
             </Table>
           )}
-          {current.length > 50 && <p className="px-5 py-3 text-xs text-gray-500">Aperçu limité aux 50 premières lignes — l'export contient tout.</p>}
+          {current.length > 50 && <p className="px-5 py-3 text-xs text-gray-500">{tr("Aperçu limité aux 50 premières lignes — l'export contient tout.")}</p>}
         </Card>
       )}
     </div>

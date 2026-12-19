@@ -11,6 +11,8 @@ import { getDashboardData } from '../services/backofficeService';
 import { getStatusMeta, SUBSCRIPTION_STATUS_ORDER } from '../constants/subscriptions';
 import { Badge, Card, EmptyState, ErrorState, PageHeader, Spinner, StatCard, useAsync } from '../components/ui';
 import { formatDate, formatMRU, lastMonths, monthKey, PAYMENT_STATUS } from '../utils/format';
+import { useLiveReload } from '../services/realtimeService';
+import { tr } from '../i18n/tr';
 
 ChartJS.register(ArcElement, BarElement, CategoryScale, Filler, Legend, LinearScale, LineElement, PointElement, Tooltip);
 
@@ -27,6 +29,7 @@ const chartOptions = {
 
 const Dashboard = () => {
   const { data, loading, error, reload } = useAsync(getDashboardData, []);
+  useLiveReload(['subscriptions', 'payments', 'factures', 'incidents', 'service_requests', 'speed_change_requests'], () => reload({ silent: true }));
 
   const view = useMemo(() => {
     if (!data) return null;
@@ -66,36 +69,36 @@ const Dashboard = () => {
     };
   }, [data]);
 
-  if (loading) return <Spinner label="Chargement du tableau de bord…" />;
+  if (loading) return <Spinner label={tr("Chargement du tableau de bord…")} />;
   if (error) return <ErrorState error={error} onRetry={reload} />;
   const { kpis } = view;
 
   return (
     <div>
       <PageHeader
-        title="Tableau de bord"
+        title={tr("Tableau de bord")}
         subtitle={`Activité FTTH en temps réel · mis à jour le ${formatDate(new Date(), true)}`}
-        actions={<button type="button" className="btn-secondary" onClick={reload}>Actualiser</button>}
+        actions={<button type="button" className="btn-secondary" onClick={reload}>{tr("Actualiser")}</button>}
       />
 
       <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Abonnés actifs" value={kpis.active} hint={`${kpis.total} abonnement(s) au total`} icon={WifiIcon} />
+        <StatCard label={tr("Abonnés actifs")} value={kpis.active} hint={`${kpis.total} abonnement(s) au total`} icon={WifiIcon} />
         <StatCard
-          label="Dossiers à traiter"
+          label={tr("Dossiers à traiter")}
           value={kpis.pendingSubs + kpis.enRoute + kpis.pendingServices}
           hint={`${kpis.pendingSubs} en attente paiement · ${kpis.enRoute} équipe en route · ${kpis.pendingServices} services`}
           icon={ClockIcon}
           accent="accent"
         />
         <StatCard
-          label="Dérangements ouverts"
+          label={tr("Dérangements ouverts")}
           value={kpis.openIncidents}
           hint={kpis.highIncidents ? `${kpis.highIncidents} priorité haute` : 'Aucun en priorité haute'}
           icon={ExclamationTriangleIcon}
           accent="danger"
         />
         <StatCard
-          label="Encaissé ce mois"
+          label={tr("Encaissé ce mois")}
           value={formatMRU(kpis.revenueMonth)}
           hint={`${kpis.paymentsToValidate} paiement(s) à valider · ${formatMRU(kpis.unpaid)} impayés`}
           icon={BanknotesIcon}
@@ -104,7 +107,7 @@ const Dashboard = () => {
       </div>
 
       <div className="mb-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <Card title="Nouveaux abonnements (6 mois)" className="lg:col-span-2">
+        <Card title={tr("Nouveaux abonnements (6 mois)")} className="lg:col-span-2">
           <div className="h-64">
             <Line
               options={chartOptions}
@@ -118,14 +121,14 @@ const Dashboard = () => {
             />
           </div>
           <div className="mt-3 flex gap-4 text-xs text-gray-500">
-            <span className="inline-flex items-center gap-1"><span className="h-2 w-4 rounded" style={{ background: BRAND.blue }} /> Abonnements</span>
-            <span className="inline-flex items-center gap-1"><span className="h-2 w-4 rounded" style={{ background: BRAND.orange }} /> Dérangements</span>
+            <span className="inline-flex items-center gap-1"><span className="h-2 w-4 rounded" style={{ background: BRAND.blue }} /> {tr("Abonnements")}</span>
+            <span className="inline-flex items-center gap-1"><span className="h-2 w-4 rounded" style={{ background: BRAND.orange }} /> {tr("Dérangements")}</span>
           </div>
         </Card>
 
-        <Card title="Abonnements par statut">
+        <Card title={tr("Abonnements par statut")}>
           {kpis.total === 0 ? (
-            <EmptyState title="Aucun abonnement" />
+            <EmptyState title={tr("Aucun abonnement")} />
           ) : (
             <>
               <div className="mx-auto h-48 max-w-[12rem]">
@@ -142,7 +145,7 @@ const Dashboard = () => {
                   <li key={s} className="flex items-center justify-between">
                     <span className="inline-flex items-center gap-2">
                       <span className="h-2.5 w-2.5 rounded-full" style={{ background: STATUS_COLORS[i] }} />
-                      {getStatusMeta(s).label}
+                      {tr(getStatusMeta(s).label)}
                     </span>
                     <span className="font-semibold tabular-nums">{view.byStatus[i]}</span>
                   </li>
@@ -154,7 +157,7 @@ const Dashboard = () => {
       </div>
 
       <div className="mb-6">
-        <Card title="Paiements validés par mois (MRU)">
+        <Card title={tr("Paiements validés par mois (MRU)")}>
           <div className="h-56">
             <Bar
               options={chartOptions}
@@ -165,7 +168,7 @@ const Dashboard = () => {
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <Card title="Derniers abonnements" actions={<Link to="/demandes" className="text-sm font-medium text-primary-600 hover:underline">Tout voir</Link>} padded={false}>
+        <Card title={tr("Derniers abonnements")} actions={<Link to="/demandes" className="text-sm font-medium text-primary-600 hover:underline">{tr("Tout voir")}</Link>} padded={false}>
           {view.recentSubs.length === 0 ? <EmptyState /> : (
             <ul className="divide-y divide-gray-100 dark:divide-gray-700">
               {view.recentSubs.map((s) => {
@@ -177,7 +180,7 @@ const Dashboard = () => {
                         <p className="text-sm font-medium text-gray-900 dark:text-white">{s.full_name}</p>
                         <p className="text-xs text-gray-500">{s.package} · {formatDate(s.created_at)}</p>
                       </div>
-                      <Badge tone={BADGE_TONE[meta.badgeClass] || 'neutral'}>{meta.label}</Badge>
+                      <Badge tone={BADGE_TONE[meta.badgeClass] || 'neutral'}>{tr(meta.label)}</Badge>
                     </Link>
                   </li>
                 );
@@ -186,7 +189,7 @@ const Dashboard = () => {
           )}
         </Card>
 
-        <Card title="Derniers paiements" actions={<Link to="/paiements" className="text-sm font-medium text-primary-600 hover:underline">Tout voir</Link>} padded={false}>
+        <Card title={tr("Derniers paiements")} actions={<Link to="/paiements" className="text-sm font-medium text-primary-600 hover:underline">{tr("Tout voir")}</Link>} padded={false}>
           {view.recentPayments.length === 0 ? <EmptyState /> : (
             <ul className="divide-y divide-gray-100 dark:divide-gray-700">
               {view.recentPayments.map((p) => {

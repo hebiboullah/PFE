@@ -47,6 +47,7 @@ export const PAYMENT_REFERENCE_LABELS = {
   subscription: 'Abonnement',
   service_request: 'Service',
   speed_change: 'Changement de débit',
+  facture: 'Facture',
 };
 
 export const ROLE_LABELS = {
