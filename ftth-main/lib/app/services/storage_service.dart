@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'dart:io';
+import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
 
@@ -7,11 +7,13 @@ class StorageService {
   static final SupabaseClient _supabase = Supabase.instance.client;
   static const _uuid = Uuid();
 
-  /// Upload a file to a specified bucket
-  /// Returns the public URL of the uploaded file
+  /// Envoie un fichier (photo choisie avec image_picker) dans un bucket.
+  /// Fonctionne sur mobile et sur le web : le contenu est lu en mémoire
+  /// (`readAsBytes`) au lieu de passer par dart:io, absent du navigateur.
+  /// Renvoie l'URL publique du fichier, ou null en cas d'échec.
   static Future<String?> uploadFile({
     required String bucketName,
-    required File file,
+    required XFile file,
     String? folder,
   }) async {
     try {
@@ -20,32 +22,52 @@ class StorageService {
         throw Exception('User not authenticated');
       }
 
-      // Generate unique filename with UUID
-      final fileExtension = file.path.split('.').last;
+      // Extension : depuis le nom du fichier (sur le web, `path` est une URL blob).
+      final name = file.name.isNotEmpty ? file.name : file.path;
+      final dot = name.lastIndexOf('.');
+      final fileExtension =
+          dot >= 0 && dot < name.length - 1 ? name.substring(dot + 1).toLowerCase() : 'jpg';
       final uniqueFileName = '${_uuid.v4()}.$fileExtension';
 
-      // Build path: userId/folder/uniqueFileName or userId/uniqueFileName
+      // Chemin : userId/dossier/nom ou userId/nom
       final filePath = folder != null
           ? '$userId/$folder/$uniqueFileName'
           : '$userId/$uniqueFileName';
 
-      // Upload file
-      await _supabase.storage.from(bucketName).upload(
+      final bytes = await file.readAsBytes();
+      final contentType = file.mimeType ?? _mimeFromExtension(fileExtension);
+
+      await _supabase.storage.from(bucketName).uploadBinary(
             filePath,
-            file,
-            fileOptions: const FileOptions(
+            bytes,
+            fileOptions: FileOptions(
               cacheControl: '3600',
               upsert: false,
+              contentType: contentType,
             ),
           );
 
-      // Get public URL
-      final publicUrl = _supabase.storage.from(bucketName).getPublicUrl(filePath);
-
-      return publicUrl;
+      return _supabase.storage.from(bucketName).getPublicUrl(filePath);
     } catch (e) {
       debugPrint('Storage upload error: $e');
       return null;
+    }
+  }
+
+  static String _mimeFromExtension(String ext) {
+    switch (ext) {
+      case 'png':
+        return 'image/png';
+      case 'webp':
+        return 'image/webp';
+      case 'gif':
+        return 'image/gif';
+      case 'heic':
+        return 'image/heic';
+      case 'pdf':
+        return 'application/pdf';
+      default:
+        return 'image/jpeg';
     }
   }
 

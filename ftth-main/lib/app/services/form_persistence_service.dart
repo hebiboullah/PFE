@@ -1,5 +1,5 @@
-import 'dart:io';
 import 'package:get/get.dart';
+import 'package:image_picker/image_picker.dart';
 
 /// Service to persist form data when user needs to login
 class FormPersistenceService extends GetxService {
@@ -20,8 +20,8 @@ class FormPersistenceService extends GetxService {
     String? gpsCoordinates,
     String? latitude,
     String? longitude,
-    File? idPhotoFile,
-    File? billPhotoFile,
+    XFile? idPhotoFile,
+    XFile? billPhotoFile,
   }) {
     _subscriptionFormData = {
       'fullName': fullName,

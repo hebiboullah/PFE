@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -111,8 +110,8 @@ class SubscriptionController extends GetxController {
   final idUploadProgress = 0.0.obs;
   final billUploadProgress = 0.0.obs;
 
-  final idPhotoFile = Rxn<File>();
-  final billPhotoFile = Rxn<File>();
+  final idPhotoFile = Rxn<XFile>();
+  final billPhotoFile = Rxn<XFile>();
 
   // Dropdown items
   final identityTypes = [
@@ -161,16 +160,10 @@ class SubscriptionController extends GetxController {
 
       // Restore photo files if paths exist
       if (savedData['idPhotoPath'] != null) {
-        final file = File(savedData['idPhotoPath']);
-        if (file.existsSync()) {
-          idPhotoFile.value = file;
-        }
+        idPhotoFile.value = XFile(savedData['idPhotoPath']);
       }
       if (savedData['billPhotoPath'] != null) {
-        final file = File(savedData['billPhotoPath']);
-        if (file.existsSync()) {
-          billPhotoFile.value = file;
-        }
+        billPhotoFile.value = XFile(savedData['billPhotoPath']);
       }
 
       // Clear saved data after restoring
@@ -339,7 +332,7 @@ class SubscriptionController extends GetxController {
           idUploadProgress.value = i / 100;
         }
 
-        idPhotoFile.value = File(image.path);
+        idPhotoFile.value = image;
         idUploadProgress.value = 1.0;
 
         Get.snackbar(
@@ -380,7 +373,7 @@ class SubscriptionController extends GetxController {
           billUploadProgress.value = i / 100;
         }
 
-        billPhotoFile.value = File(image.path);
+        billPhotoFile.value = image;
         billUploadProgress.value = 1.0;
 
         Get.snackbar(

@@ -1,4 +1,3 @@
-import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -204,7 +203,7 @@ class IncidentsController extends GetxController {
 
       final url = await StorageService.uploadFile(
         bucketName: 'subscription-documents',
-        file: File(image.path),
+        file: image,
         folder: 'incident-attachments',
       );
 

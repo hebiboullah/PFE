@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'dart:io';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -278,7 +277,7 @@ class DemandesController extends GetxController {
 
       final proofUrl = await StorageService.uploadFile(
         bucketName: 'subscription-documents',
-        file: File(image.path),
+        file: image,
         folder: 'payment-proofs',
       );
 

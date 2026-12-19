@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <!-- Remplacé par `flutter build web --base-href`. -->
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Moov FTTH : abonnement fibre, factures, services et dérangements — espace client Moov Mauritel.">
+  <meta name="theme-color" content="#005BAA">
+
+  <!-- iOS -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Moov FTTH">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
+  <link rel="icon" type="image/png" href="favicon.png">
+  <title>Moov FTTH — Espace client</title>
+  <link rel="manifest" href="manifest.json">
+
+  <style>
+    html, body { margin: 0; height: 100%; background: #005BAA; }
+    #chargement {
+      position: fixed; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 18px;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #fff;
+    }
+    #chargement img { width: 96px; height: 96px; border-radius: 22px; }
+    #chargement .anneau {
+      width: 34px; height: 34px; border-radius: 50%;
+      border: 4px solid rgba(255,255,255,.25); border-top-color: #F28C00;
+      animation: tourne 0.9s linear infinite;
+    }
+    @keyframes tourne { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <!-- Écran de chargement, retiré dès que Flutter affiche sa première image. -->
+  <div id="chargement" aria-live="polite">
+    <img src="icons/Icon-192.png" alt="">
+    <div class="anneau"></div>
+    <span>Chargement de Moov FTTH…</span>
+  </div>
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      var el = document.getElementById('chargement');
+      if (el) el.remove();
+    });
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
