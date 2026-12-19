@@ -149,6 +149,9 @@ void main() async {
     PhoneFrame(
       child: ScreenUtilInit(
       minTextAdapt: true,
+      // Calcule l'échelle sur la taille fournie par PhoneFrame (web),
+      // et non sur toute la fenêtre du navigateur.
+      useInheritedMediaQuery: true,
       builder: (BuildContext context, Widget? child) {
         return GetMaterialApp(
           title: "Moov FTTH",
