@@ -11,3 +11,13 @@ node_modules/
 build/
 .dart_tool/
 !react/frontend/.env.production
+react/frontend/.git-ancien-PFE_2025_react/
+
+# Documents personnels et données réseau (dépôt public : ne pas envoyer)
+*.pdf
+*.pptx
+*.docx
+CA3Z05.*
+react/frontend/installation-requests.json
+react/frontend/invoices.json
+Claude outputs/
