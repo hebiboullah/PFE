@@ -422,6 +422,7 @@ BEGIN
       f.periode_debut,
       f.periode_fin,
       f.details,
+      f.pdf_url,
       f.created_at,
       s.code_client,
       s.full_name,

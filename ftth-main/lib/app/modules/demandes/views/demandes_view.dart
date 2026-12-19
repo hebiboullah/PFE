@@ -11,6 +11,14 @@ import '../controllers/demandes_controller.dart';
 class DemandesView extends GetView<DemandesController> {
   const DemandesView({super.key});
 
+  void _handleBack() {
+    if (Get.key.currentState?.canPop() ?? false) {
+      Get.back();
+      return;
+    }
+    Get.offAllNamed('/services');
+  }
+
   @override
   Widget build(BuildContext context) {
     return AppLayout(
@@ -21,7 +29,7 @@ class DemandesView extends GetView<DemandesController> {
         elevation: 0,
         leading: IconButton(
           icon: Icon(Icons.arrow_back, color: AppColors.secondaryColor),
-          onPressed: () => Get.back(),
+          onPressed: _handleBack,
         ),
         title: Row(
           children: [
@@ -1613,12 +1621,15 @@ class DemandesView extends GetView<DemandesController> {
                 children: [
                   Icon(Icons.monetization_on, color: Colors.orange, size: 20.sp),
                   SizedBox(width: 8.w),
-                  Text(
-                    '+$monthlyFee MRU/mois ajouté à votre facture',
-                    style: TextStyle(
-                      fontSize: 13.sp,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.orange.shade700,
+                  Flexible(
+                    child: Text(
+                      '+$monthlyFee MRU/mois ajouté à votre facture',
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 13.sp,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.orange.shade700,
+                      ),
                     ),
                   ),
                 ],

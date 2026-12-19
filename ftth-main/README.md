@@ -1,16 +1,67 @@
-# ftth
+# Moov FTTH — application mobile (Flutter)
 
-A new Flutter project.
+Application cliente FTTH de Moov Mauritel : vérification de couverture, souscription,
+suivi du dossier jusqu'à l'activation, factures, services supplémentaires
+(modem, transfert de ligne, IP publique, VoIP), changement de débit et dérangements.
 
-## Getting Started
+Le backoffice du personnel se trouve dans `../react/frontend`.
 
-This project is a starting point for a Flutter application.
+## Prérequis
 
-A few resources to get you started if this is your first Flutter project:
+- Flutter 3.35 ou plus récent (Dart ≥ 3.9.2)
+- Un projet Supabase avec les migrations de `supabase/migrations` appliquées
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+## Démarrer
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```bash
+flutter pub get
+flutter run
+```
+
+L'URL et la clé publique (« anon ») Supabase sont dans `lib/app/configs/dev.dart`.
+
+## Mettre à jour les dépendances
+
+```bash
+flutter pub upgrade            # versions compatibles avec pubspec.yaml
+flutter pub outdated           # voir les nouvelles versions majeures
+flutter analyze && flutter test
+```
+
+## Base de données (Supabase)
+
+```bash
+supabase link --project-ref <ref-du-projet>
+supabase db push                         # applique les migrations 001 → 034
+supabase functions deploy reset-pin      # réinitialisation du PIN par OTP
+```
+
+Migrations récentes importantes :
+
+| Migration | Rôle |
+|---|---|
+| `033_secure_factures_payment.sql` | Seul le personnel peut modifier une facture ou la marquer payée |
+| `034_backoffice_users_admin.sql` | Liste des comptes et gestion des rôles, réservées aux admins |
+
+## Structure
+
+```
+lib/
+  main.dart                 thème Moov, initialisation Supabase/GetX
+  app/
+    configs/                configuration Supabase
+    modules/<écran>/        bindings, controllers, views (architecture GetX)
+    routes/                 routes de l'application
+    services/               auth, stockage, notifications, brouillons de formulaires
+    widgets/                composants partagés
+supabase/
+  migrations/               schéma, règles RLS, fonctions RPC
+  functions/                fonctions Edge (reset-pin, seed-demo)
+```
+
+## Compiler
+
+```bash
+flutter build apk --release    # Android
+flutter build ipa              # iOS (sur macOS)
+```

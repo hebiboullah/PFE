@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:get/get.dart';
 
@@ -25,7 +26,7 @@ class AuthService extends GetxService {
     try {
       await _supabase.auth.signInWithOtp(phone: phoneE164);
     } catch (e) {
-      print('Send OTP error: $e');
+      debugPrint('Send OTP error: $e');
       rethrow;
     }
   }
@@ -54,7 +55,7 @@ class AuthService extends GetxService {
         throw AuthException(data['error']?.toString() ?? 'reset_failed');
       }
     } catch (e) {
-      print('Reset PIN by OTP error: $e');
+      debugPrint('Reset PIN by OTP error: $e');
       rethrow;
     }
   }
@@ -108,7 +109,7 @@ class AuthService extends GetxService {
       );
       return response;
     } catch (e) {
-      print('Sign up phone+pin error: $e');
+      debugPrint('Sign up phone+pin error: $e');
       rethrow;
     }
   }
@@ -135,7 +136,7 @@ class AuthService extends GetxService {
       );
       return response;
     } catch (e) {
-      print('Sign in phone+pin error: $e');
+      debugPrint('Sign in phone+pin error: $e');
       rethrow;
     }
   }
@@ -155,7 +156,7 @@ class AuthService extends GetxService {
       );
       return response;
     } catch (e) {
-      print('Sign up error: $e');
+      debugPrint('Sign up error: $e');
       rethrow;
     }
   }
@@ -171,7 +172,7 @@ class AuthService extends GetxService {
       );
       return response;
     } catch (e) {
-      print('Sign in error: $e');
+      debugPrint('Sign in error: $e');
       rethrow;
     }
   }
@@ -202,7 +203,7 @@ class AuthService extends GetxService {
 
       return null; // OTP sent, waiting for verification
     } catch (e) {
-      print('Auth error: $e');
+      debugPrint('Auth error: $e');
       rethrow;
     }
   }
@@ -220,7 +221,7 @@ class AuthService extends GetxService {
 
       return response;
     } catch (e) {
-      print('OTP verification error: $e');
+      debugPrint('OTP verification error: $e');
       rethrow;
     }
   }
@@ -230,7 +231,7 @@ class AuthService extends GetxService {
     try {
       await _supabase.auth.signOut();
     } catch (e) {
-      print('Sign out error: $e');
+      debugPrint('Sign out error: $e');
       rethrow;
     }
   }

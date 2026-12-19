@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'dart:io';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
@@ -43,7 +44,7 @@ class StorageService {
 
       return publicUrl;
     } catch (e) {
-      print('Storage upload error: $e');
+      debugPrint('Storage upload error: $e');
       return null;
     }
   }
@@ -57,7 +58,7 @@ class StorageService {
       await _supabase.storage.from(bucketName).remove([filePath]);
       return true;
     } catch (e) {
-      print('Storage delete error: $e');
+      debugPrint('Storage delete error: $e');
       return false;
     }
   }
@@ -74,7 +75,7 @@ class StorageService {
           .createSignedUrl(filePath, expiresIn);
       return signedUrl;
     } catch (e) {
-      print('Storage signed URL error: $e');
+      debugPrint('Storage signed URL error: $e');
       return null;
     }
   }

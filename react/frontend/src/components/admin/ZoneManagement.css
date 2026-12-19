@@ -1,0 +1,7 @@
+/* Styles des cartes Leaflet de la page Couverture.
+   (Les anciennes classes globales .btn-primary, .card, etc. étaient inutilisées
+   et écrasaient le thème du backoffice : elles ont été retirées.) */
+.leaflet-container {
+  height: 400px;
+  border-radius: 0 0 16px 16px;
+}
