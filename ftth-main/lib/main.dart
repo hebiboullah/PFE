@@ -24,8 +24,82 @@ late SharedPreferences pref;
 late SupabaseClient supabase;
 
 class AppColors {
-  static const Color primaryColor = Colors.blue;
+  // Palette Moov Mauritel
+  static const Color primaryColor = Color(0xFF005BAA); // Bleu Moov
   static const Color secondaryColor = Colors.white;
+  static const Color accentColor = Color(0xFFF28C00); // Orange Moov
+  static const Color backgroundColor = Color(0xFFF5F7FB);
+  static const Color surfaceColor = Colors.white;
+  static const Color errorColor = Color(0xFFD32F2F);
+  static const Color successColor = Color(0xFF2E7D32);
+  static const Color warningColor = Color(0xFFF28C00);
+  static const Color textColor = Color(0xFF111827);
+  static const Color mutedTextColor = Color(0xFF6B7280);
+}
+
+/// Thème global de l'application (Material 3, couleurs Moov).
+ThemeData buildAppTheme() {
+  final colorScheme = ColorScheme.fromSeed(
+    seedColor: AppColors.primaryColor,
+    primary: AppColors.primaryColor,
+    secondary: AppColors.accentColor,
+    error: AppColors.errorColor,
+    surface: AppColors.surfaceColor,
+  );
+  final rounded = RoundedRectangleBorder(borderRadius: BorderRadius.circular(12));
+
+  return ThemeData(
+    useMaterial3: true,
+    colorScheme: colorScheme,
+    scaffoldBackgroundColor: AppColors.backgroundColor,
+    appBarTheme: const AppBarTheme(
+      backgroundColor: AppColors.primaryColor,
+      foregroundColor: Colors.white,
+      elevation: 0,
+      centerTitle: true,
+    ),
+    elevatedButtonTheme: ElevatedButtonThemeData(
+      style: ElevatedButton.styleFrom(
+        backgroundColor: AppColors.primaryColor,
+        foregroundColor: Colors.white,
+        shape: rounded,
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        foregroundColor: AppColors.primaryColor,
+        side: const BorderSide(color: AppColors.primaryColor),
+        shape: rounded,
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+      ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(foregroundColor: AppColors.primaryColor),
+    ),
+    floatingActionButtonTheme: const FloatingActionButtonThemeData(
+      backgroundColor: AppColors.accentColor,
+      foregroundColor: Colors.white,
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: Colors.white,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: Color(0xFFD1D5DB)),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: Color(0xFFD1D5DB)),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: AppColors.primaryColor, width: 2),
+      ),
+    ),
+    snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
+  );
 }
 
 void main() async {
@@ -76,7 +150,8 @@ void main() async {
       minTextAdapt: true,
       builder: (BuildContext context, Widget? child) {
         return GetMaterialApp(
-          title: "FTTH",
+          title: "Moov FTTH",
+          theme: buildAppTheme(),
           initialRoute: AppPages.INITIAL,
           getPages: AppPages.routes,
           defaultTransition: Transition.cupertino,

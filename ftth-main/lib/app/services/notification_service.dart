@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'dart:async';
 import 'package:get/get.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -73,7 +74,7 @@ class NotificationService extends GetxService {
 
       enCoursCount.value = (response as List).length;
     } catch (e) {
-      print('Error fetching en cours count: $e');
+      debugPrint('Error fetching en cours count: $e');
     }
   }
 
@@ -95,7 +96,7 @@ class NotificationService extends GetxService {
 
       return demandes;
     } catch (e) {
-      print('Error fetching demandes: $e');
+      debugPrint('Error fetching demandes: $e');
       return [];
     }
   }

@@ -14,6 +14,7 @@ abstract class Routes {
   static const SPEED_CHANGE = _Paths.SPEED_CHANGE;
   static const FACTURE = _Paths.FACTURE;
   static const INCIDENTS = _Paths.INCIDENTS;
+  static const PRESENTATION = _Paths.PRESENTATION;
 }
 
 abstract class _Paths {
@@ -30,4 +31,5 @@ abstract class _Paths {
   static const SPEED_CHANGE = '/speed-change';
   static const FACTURE = '/facture';
   static const INCIDENTS = '/incidents';
+  static const PRESENTATION = '/presentation';
 }

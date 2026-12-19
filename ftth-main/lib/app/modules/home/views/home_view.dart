@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:ftth/main.dart';
 import 'package:ftth/app/widgets/app_layout.dart';
 import 'package:ftth/app/widgets/notification_badge.dart';
@@ -49,17 +50,25 @@ class HomeView extends GetView<HomeController> {
       backgroundColor: AppColors.primaryColor,
       elevation: 0,
       title: Container(
-        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
+        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
         decoration: BoxDecoration(
           color: AppColors.secondaryColor,
-          borderRadius: BorderRadius.circular(8.r),
+          borderRadius: BorderRadius.circular(12.r),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.1),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
+            ),
+          ],
         ),
         child: Text(
           'FTTH',
-          style: TextStyle(
+          style: GoogleFonts.poppins(
             color: AppColors.primaryColor,
             fontWeight: FontWeight.bold,
-            fontSize: 16.sp,
+            fontSize: 18.sp,
+            letterSpacing: 1.0,
           ),
         ),
       ),
@@ -67,10 +76,13 @@ class HomeView extends GetView<HomeController> {
         const NotificationBadge(),
         Padding(
           padding: EdgeInsets.only(right: 16.w),
-          child: Image.asset(
-            'assets/images/moov_ftth_logo.png',
-            height: 40.h,
-            fit: BoxFit.contain,
+          child: Hero(
+            tag: 'logo_app',
+            child: Image.asset(
+              'assets/images/moov_ftth_logo.png',
+              height: 45.h,
+              fit: BoxFit.contain,
+            ),
           ),
         ),
       ],
@@ -119,10 +131,11 @@ class HomeView extends GetView<HomeController> {
               SizedBox(width: 10.w),
               Text(
                 'Disponible à',
-                style: TextStyle(
+                style: GoogleFonts.poppins(
                   fontWeight: FontWeight.bold,
-                  fontSize: 18.sp,
+                  fontSize: 20.sp,
                   color: Colors.black87,
+                  letterSpacing: -0.5,
                 ),
               ),
             ],
@@ -235,10 +248,11 @@ class HomeView extends GetView<HomeController> {
             children: [
               Text(
                 'Services rapides',
-                style: TextStyle(
+                style: GoogleFonts.poppins(
                   fontWeight: FontWeight.bold,
-                  fontSize: 18.sp,
+                  fontSize: 20.sp,
                   color: Colors.black87,
+                  letterSpacing: -0.5,
                 ),
               ),
               TextButton(
@@ -385,10 +399,11 @@ class HomeView extends GetView<HomeController> {
                   SizedBox(width: 10.w),
                   Text(
                     'Forfaits',
-                    style: TextStyle(
+                    style: GoogleFonts.poppins(
                       fontWeight: FontWeight.bold,
-                      fontSize: 18.sp,
+                      fontSize: 20.sp,
                       color: Colors.black87,
+                      letterSpacing: -0.5,
                     ),
                   ),
                 ],

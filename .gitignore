@@ -1,0 +1,12 @@
+_to_delete/
+
+# Secrets et fichiers personnels : ne jamais envoyer sur GitHub
+OAUTH2.txt
+.env
+.env.*
+!.env.example
+
+# Fichiers générés
+node_modules/
+build/
+.dart_tool/

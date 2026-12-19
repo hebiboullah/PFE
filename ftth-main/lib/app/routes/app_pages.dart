@@ -24,6 +24,8 @@ import '../modules/facture/bindings/facture_binding.dart';
 import '../modules/facture/views/facture_view.dart';
 import '../modules/incidents/bindings/incidents_binding.dart';
 import '../modules/incidents/views/incidents_view.dart';
+import '../modules/presentation/bindings/presentation_binding.dart';
+import '../modules/presentation/views/presentation_view.dart';
 
 part 'app_routes.dart';
 
@@ -92,6 +94,11 @@ class AppPages {
       name: _Paths.INCIDENTS,
       page: () => const IncidentsView(),
       binding: IncidentsBinding(),
+    ),
+    GetPage(
+      name: _Paths.PRESENTATION,
+      page: () => const PresentationView(),
+      binding: PresentationBinding(),
     ),
   ];
 }

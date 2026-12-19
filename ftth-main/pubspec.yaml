@@ -1,5 +1,5 @@
 name: ftth
-description: "A new Flutter project."
+description: "Application mobile FTTH Moov Mauritel : abonnement, factures, services et dérangements."
 
 publish_to: 'none' 
 version: 1.0.0+1
@@ -31,6 +31,7 @@ dependencies:
     sdk: flutter
   uuid: ^4.5.1
   url_launcher: ^6.3.1
+  google_fonts: ^6.2.1
 
 dev_dependencies:
   flutter_test:

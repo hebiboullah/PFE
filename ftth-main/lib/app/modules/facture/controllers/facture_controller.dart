@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:ftth/app/services/auth_service.dart';
+import 'package:ftth/app/services/storage_service.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class FactureController extends GetxController {
@@ -217,7 +218,22 @@ class FactureController extends GetxController {
       return;
     }
 
-    final uri = Uri.tryParse(urlString);
+    Uri? uri;
+    final parsed = Uri.tryParse(urlString);
+    final isHttpUrl = parsed != null && (parsed.scheme == 'http' || parsed.scheme == 'https');
+
+    if (isHttpUrl) {
+      uri = parsed;
+    } else {
+      // If pdf_url is stored as a Storage path, generate a signed URL.
+      // Expected format: "<path>" inside bucket "facture-pdfs" (e.g. "<userId>/FAC...pdf").
+      final signedUrl = await StorageService.getSignedUrl(
+        bucketName: 'facture-pdfs',
+        filePath: urlString,
+      );
+      uri = signedUrl == null ? null : Uri.tryParse(signedUrl);
+    }
+
     if (uri == null) {
       Get.snackbar(
         'Erreur',

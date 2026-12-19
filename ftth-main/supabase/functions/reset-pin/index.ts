@@ -43,8 +43,8 @@ serve(async (req) => {
       return jsonResponse({ error: "missing_params" }, 400);
     }
 
-    if (String(new_pin).length < 4) {
-      return jsonResponse({ error: "pin_too_short" }, 400);
+    if (!/^\d{6}$/.test(String(new_pin))) {
+      return jsonResponse({ error: "pin_invalid_6_digits" }, 400);
     }
 
     // 1) Verify OTP with GoTrue using anon key (proves phone ownership)
